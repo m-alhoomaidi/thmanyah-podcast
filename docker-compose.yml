@@ -1,0 +1,133 @@
+version: "3.8"
+
+services:
+  # PostgreSQL Database
+  postgres:
+    image: postgres:15
+    container_name: thmanya-postgres
+    environment:
+      POSTGRES_USER: thmanya_user
+      POSTGRES_PASSWORD: thmanya_password
+      POSTGRES_DB: thmanya_podcast
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - thmanya-network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U thmanya_user -d thmanya_podcast"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+
+
+    # Elasticsearch Search Engine
+  elasticsearch:
+    image: docker.elastic.co/elasticsearch/elasticsearch:8.11.0
+    container_name: thmanya-elasticsearch
+    environment:
+      - discovery.type=single-node
+      - xpack.security.enabled=false
+      - "ES_JAVA_OPTS=-Xms512m -Xmx512m"
+    ports:
+      - "9200:9200"
+      - "9300:9300"
+    volumes:
+      - elasticsearch_data:/usr/share/elasticsearch/data
+    networks:
+      - thmanya-network
+    healthcheck:
+      test:
+        ["CMD-SHELL", "curl -f http://localhost:9200/_cluster/health || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+    restart: unless-stopped
+
+  # # CMS Service
+  # cms:
+  #   build:
+  #     context: ./cms
+  #     dockerfile: Dockerfile
+  #   container_name: thmanya-cms
+  #   environment:
+  #     DATABASE_URL: "postgresql://thmanya_user:thmanya_password@postgres:5432/thmanya_podcast?schema=public"
+  #     JWT_SECRET: "thmanya-super-secret-jwt-key-for-development"
+  #     MINIO_ENDPOINT: "minio"
+  #     MINIO_PORT: 9000
+  #     MINIO_USE_SSL: "false"
+  #     MINIO_ACCESS_KEY: "thmanya_minio_access"
+  #     MINIO_SECRET_KEY: "thmanya_minio_secret_key_123"
+  #     MINIO_BUCKET: "thmanya-media"
+  #     MINIO_REGION: "us-east-1"
+  #     PORT: 3000
+  #     NODE_ENV: "development"
+  #   ports:
+  #     - "3000:3000"
+  #   depends_on:
+  #     postgres:
+  #       condition: service_healthy
+  #     minio:
+  #       condition: service_healthy
+  #   networks:
+  #     - thmanya-network
+  #   volumes:
+  #     - ./cms:/app
+  #     - /app/node_modules
+  #   restart: unless-stopped
+
+  # # Redis Cache
+  # redis:
+  #   image: redis:7-alpine
+  #   container_name: thmanya-redis
+  #   ports:
+  #     - "6379:6379"
+  #   volumes:
+  #     - redis_data:/data
+  #   networks:
+  #     - thmanya-network
+  #   healthcheck:
+  #     test: ["CMD", "redis-cli", "ping"]
+  #     interval: 30s
+  #     timeout: 10s
+  #     retries: 3
+  #   restart: unless-stopped
+
+  # # Discovery Service
+  # discovery:
+  #   build:
+  #     context: ./discovery
+  #     dockerfile: Dockerfile
+  #   container_name: thmanya-discovery
+  #   environment:
+  #     REDIS_HOST: "redis"
+  #     REDIS_PORT: 6379
+  #     ELASTICSEARCH_URL: "http://elasticsearch:9200"
+  #     ELASTICSEARCH_USERNAME: "elastic"
+  #     ELASTICSEARCH_PASSWORD: "changeme"
+  #     PORT: 3001
+  #     NODE_ENV: "development"
+  #   ports:
+  #     - "3001:3001"
+  #   depends_on:
+  #     redis:
+  #       condition: service_healthy
+  #     elasticsearch:
+  #       condition: service_healthy
+  #   networks:
+  #     - thmanya-network
+  #   volumes:
+  #     - ./discovery:/app
+  #     - /app/node_modules
+  #   restart: unless-stopped
+
+volumes:
+  postgres_data:
+  # redis_data:
+  elasticsearch_data:
+
+networks:
+  thmanya-network:
+    driver: bridge

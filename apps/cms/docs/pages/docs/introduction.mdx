@@ -1,0 +1,140 @@
+# Thmanya Podcast CMS API
+
+Welcome to the comprehensive documentation for the Thmanya Podcast Content Management System API. This modern, scalable API enables you to manage podcasts, episodes, media files, and user content with enterprise-grade features.
+
+## 🚀 Key Features
+
+- **Multilingual Content**: Full support for Arabic and English content with automatic language detection
+- **Hybrid Media Management**: Support both internal MinIO storage and external media URLs (YouTube, Spotify, etc.)
+- **Robust Validation**: Powered by Zod for runtime type safety and comprehensive validation
+- **Soft Delete**: All entities support soft deletion for data safety and recovery
+- **Authentication**: JWT-based authentication with role-based access control
+- **Scalable Architecture**: Designed to handle up to 10 million users per hour
+- **Repository Pattern**: Clean architecture with abstracted data access layer
+
+## 🏗️ Architecture Overview
+
+The CMS is built with modern technologies and follows best practices:
+
+- **Backend**: NestJS with TypeScript
+- **Database**: PostgreSQL with Prisma ORM
+- **Object Storage**: MinIO for file management
+- **Validation**: Zod schemas with automatic OpenAPI generation
+- **Documentation**: Interactive API documentation with Zudoku
+
+## 📚 Quick Navigation
+
+<div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 my-8">
+  <div className="border rounded-lg p-6 hover:shadow-lg transition-shadow">
+    <h3 className="text-lg font-semibold mb-2">🔐 Authentication</h3>
+    <p className="text-gray-600 mb-4">Learn how to authenticate and manage user sessions</p>
+    <a href="/docs/authentication" className="text-blue-600 hover:text-blue-800">Get started →</a>
+  </div>
+  
+  <div className="border rounded-lg p-6 hover:shadow-lg transition-shadow">
+    <h3 className="text-lg font-semibold mb-2">🎙️ Podcast Management</h3>
+    <p className="text-gray-600 mb-4">Create and manage podcasts with seasons and episodes</p>
+    <a href="/docs/podcast-management" className="text-blue-600 hover:text-blue-800">Learn more →</a>
+  </div>
+  
+  <div className="border rounded-lg p-6 hover:shadow-lg transition-shadow">
+    <h3 className="text-lg font-semibold mb-2">📱 Media Upload</h3>
+    <p className="text-gray-600 mb-4">Upload and manage media files with validation</p>
+    <a href="/docs/media-management" className="text-blue-600 hover:text-blue-800">Explore →</a>
+  </div>
+  
+  <div className="border rounded-lg p-6 hover:shadow-lg transition-shadow">
+    <h3 className="text-lg font-semibold mb-2">🌍 Multilingual</h3>
+    <p className="text-gray-600 mb-4">Handle Arabic and English content seamlessly</p>
+    <a href="/docs/multilingual-content" className="text-blue-600 hover:text-blue-800">Discover →</a>
+  </div>
+  
+  <div className="border rounded-lg p-6 hover:shadow-lg transition-shadow">
+    <h3 className="text-lg font-semibold mb-2">⚡ Quick Start</h3>
+    <p className="text-gray-600 mb-4">Get up and running in minutes</p>
+    <a href="/docs/quick-start" className="text-blue-600 hover:text-blue-800">Start now →</a>
+  </div>
+  
+  <div className="border rounded-lg p-6 hover:shadow-lg transition-shadow">
+    <h3 className="text-lg font-semibold mb-2">📖 API Reference</h3>
+    <p className="text-gray-600 mb-4">Complete API endpoints documentation</p>
+    <a href="/api" className="text-blue-600 hover:text-blue-800">Browse API →</a>
+  </div>
+</div>
+
+## 🌟 What Makes This API Special
+
+### Type-Safe Development
+Built with Zod schemas that provide both runtime validation and compile-time type safety:
+
+```typescript
+// Automatic validation and type inference
+const podcast = CreatePodcastSchema.parse({
+  title: { ar: "بودكاست تقني", en: "Tech Podcast" },
+  slug: "tech-podcast",
+  description: { ar: "وصف المحتوى", en: "Content description" }
+});
+```
+
+### Multilingual by Design
+Every text field supports multiple languages with automatic content negotiation:
+
+```bash
+# Request Arabic content
+curl -H "Accept-Language: ar" /api/v1/podcasts
+
+# Request English content  
+curl -H "Accept-Language: en" /api/v1/podcasts
+```
+
+### Hybrid Media Support
+Seamlessly handle both internal uploads and external media:
+
+```typescript
+// Internal media upload
+{
+  "mediaSourceType": "INTERNAL",
+  "mediaKey": "episodes/audio/episode-1.mp3"
+}
+
+// External YouTube video
+{
+  "mediaSourceType": "YOUTUBE", 
+  "externalUrl": "https://youtube.com/watch?v=abc123",
+  "externalId": "abc123"
+}
+```
+
+## 🔧 Technical Specifications
+
+| Feature | Technology | Purpose |
+|---------|------------|---------|
+| **Runtime** | Node.js 18+ | JavaScript runtime |
+| **Framework** | NestJS | Backend framework |
+| **Language** | TypeScript | Type-safe development |
+| **Database** | PostgreSQL | Primary data storage |
+| **ORM** | Prisma | Database abstraction |
+| **Storage** | MinIO | Object storage |
+| **Validation** | Zod | Schema validation |
+| **Documentation** | Zudoku | Interactive docs |
+| **Deployment** | Docker | Containerization |
+
+## 🚦 Getting Started
+
+Ready to dive in? Here are your next steps:
+
+1. **[Authentication Setup](/docs/authentication)** - Configure JWT authentication
+2. **[Quick Start Guide](/docs/quick-start)** - Build your first integration
+3. **[API Reference](/api)** - Explore all available endpoints
+4. **[Examples](/examples)** - See practical implementation examples
+
+## 📞 Support & Community
+
+- **GitHub Issues**: Report bugs and request features
+- **Discord Community**: Join our developer community
+- **Documentation**: This comprehensive guide
+- **Email Support**: technical-support@thmanya.com
+
+---
+
+*Last updated: January 2024 | API Version: 1.0.0*

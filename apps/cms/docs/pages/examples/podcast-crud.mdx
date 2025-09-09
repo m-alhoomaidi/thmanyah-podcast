@@ -1,0 +1,481 @@
+# Podcast CRUD Operations
+
+Complete examples for Creating, Reading, Updating, and Deleting podcasts using the Thmanya Podcast CMS API.
+
+## 🎯 Overview
+
+This guide demonstrates all podcast management operations with real-world examples, including:
+- Creating multilingual podcasts
+- Retrieving podcasts with filtering
+- Updating podcast information
+- Soft deleting and restoring podcasts
+- Managing seasons and relationships
+
+## 🔐 Setup
+
+All examples assume you have a valid JWT token. See [Authentication](/docs/authentication) for details.
+
+```bash
+# Set your token
+TOKEN="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
+BASE_URL="http://localhost:3000/api/v1"
+```
+
+## ➕ Create Podcast
+
+### Basic Podcast Creation
+
+```bash
+curl -X POST "$BASE_URL/podcasts" \
+  -H "Authorization: Bearer $TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "title": {
+      "ar": "بودكاست التكنولوجيا",
+      "en": "Technology Podcast"
+    },
+    "slug": "tech-podcast",
+    "description": {
+      "ar": "بودكاست يناقش أحدث التقنيات والابتكارات في العالم",
+      "en": "A podcast discussing the latest technologies and innovations in the world"
+    },
+    "category": "technology",
+    "language": "ar"
+  }'
+```
+
+### With Cover Image
+
+```bash
+# First upload the cover image
+curl -X POST "$BASE_URL/media/upload" \
+  -H "Authorization: Bearer $TOKEN" \
+  -F "file=@podcast-cover.jpg" \
+  -F "mediaType=image" \
+  -F "folder=podcasts/covers/"
+
+# Response will include the key
+# "key": "podcasts/covers/1705312800000_podcast-cover.jpg"
+
+# Then create podcast with cover
+curl -X POST "$BASE_URL/podcasts" \
+  -H "Authorization: Bearer $TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "title": {
+      "ar": "بودكاست التاريخ",
+      "en": "History Podcast"
+    },
+    "slug": "history-podcast",
+    "description": {
+      "ar": "رحلة عبر التاريخ لاكتشاف القصص المثيرة",
+      "en": "A journey through history to discover fascinating stories"
+    },
+    "category": "education",
+    "language": "ar",
+    "coverKey": "podcasts/covers/1705312800000_podcast-cover.jpg"
+  }'
+```
+
+### Response Example
+
+```json
+{
+  "id": "clh0000000000000000000002",
+  "title": {
+    "ar": "بودكاست التكنولوجيا",
+    "en": "Technology Podcast"
+  },
+  "slug": "tech-podcast",
+  "description": {
+    "ar": "بودكاست يناقش أحدث التقنيات والابتكارات في العالم",
+    "en": "A podcast discussing the latest technologies and innovations in the world"
+  },
+  "coverKey": null,
+  "category": "technology",
+  "language": "ar",
+  "createdAt": "2024-01-15T10:00:00.000Z",
+  "updatedAt": "2024-01-15T10:00:00.000Z",
+  "deletedAt": null,
+  "seasons": [],
+  "episodes": [],
+  "_count": {
+    "episodes": 0,
+    "seasons": 0
+  }
+}
+```
+
+## 📖 Read Podcasts
+
+### Get All Podcasts
+
+```bash
+# Basic listing
+curl -X GET "$BASE_URL/podcasts" \
+  -H "Authorization: Bearer $TOKEN" \
+  -H "Accept-Language: en"
+
+# With pagination
+curl -X GET "$BASE_URL/podcasts?page=1&limit=10" \
+  -H "Authorization: Bearer $TOKEN" \
+  -H "Accept-Language: en"
+```
+
+### Filter by Category
+
+```bash
+curl -X GET "$BASE_URL/podcasts?category=technology" \
+  -H "Authorization: Bearer $TOKEN" \
+  -H "Accept-Language: en"
+```
+
+### Search Podcasts
+
+```bash
+curl -X GET "$BASE_URL/podcasts?search=technology" \
+  -H "Authorization: Bearer $TOKEN" \
+  -H "Accept-Language: en"
+```
+
+### Get Single Podcast
+
+```bash
+PODCAST_ID="clh0000000000000000000002"
+
+curl -X GET "$BASE_URL/podcasts/$PODCAST_ID" \
+  -H "Authorization: Bearer $TOKEN" \
+  -H "Accept-Language: en"
+```
+
+### Multilingual Content
+
+```bash
+# Get Arabic content
+curl -X GET "$BASE_URL/podcasts/$PODCAST_ID" \
+  -H "Authorization: Bearer $TOKEN" \
+  -H "Accept-Language: ar"
+
+# Get English content
+curl -X GET "$BASE_URL/podcasts/$PODCAST_ID" \
+  -H "Authorization: Bearer $TOKEN" \
+  -H "Accept-Language: en"
+```
+
+**Arabic Response:**
+```json
+{
+  "id": "clh0000000000000000000002",
+  "title": "بودكاست التكنولوجيا",
+  "description": "بودكاست يناقش أحدث التقنيات والابتكارات في العالم",
+  "slug": "tech-podcast",
+  "category": "technology"
+}
+```
+
+**English Response:**
+```json
+{
+  "id": "clh0000000000000000000002",
+  "title": "Technology Podcast",
+  "description": "A podcast discussing the latest technologies and innovations in the world",
+  "slug": "tech-podcast",
+  "category": "technology"
+}
+```
+
+## ✏️ Update Podcast
+
+### Update Basic Information
+
+```bash
+curl -X PATCH "$BASE_URL/podcasts/$PODCAST_ID" \
+  -H "Authorization: Bearer $TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "description": {
+      "ar": "بودكاست محدث يناقش أحدث التقنيات والذكاء الاصطناعي",
+      "en": "Updated podcast discussing latest technologies and artificial intelligence"
+    },
+    "category": "tech-ai"
+  }'
+```
+
+### Update Cover Image
+
+```bash
+# Upload new cover
+curl -X POST "$BASE_URL/media/upload" \
+  -H "Authorization: Bearer $TOKEN" \
+  -F "file=@new-cover.jpg" \
+  -F "mediaType=image" \
+  -F "folder=podcasts/covers/"
+
+# Update podcast with new cover
+curl -X PATCH "$BASE_URL/podcasts/$PODCAST_ID" \
+  -H "Authorization: Bearer $TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "coverKey": "podcasts/covers/1705313400000_new-cover.jpg"
+  }'
+```
+
+### Partial Updates
+
+```bash
+# Update only Arabic title
+curl -X PATCH "$BASE_URL/podcasts/$PODCAST_ID" \
+  -H "Authorization: Bearer $TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "title": {
+      "ar": "بودكاست التقنيات المتقدمة"
+    }
+  }'
+
+# Update only category
+curl -X PATCH "$BASE_URL/podcasts/$PODCAST_ID" \
+  -H "Authorization: Bearer $TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "category": "advanced-technology"
+  }'
+```
+
+## 🗑️ Delete Podcast (Soft Delete)
+
+### Soft Delete
+
+```bash
+curl -X DELETE "$BASE_URL/podcasts/$PODCAST_ID" \
+  -H "Authorization: Bearer $TOKEN"
+```
+
+**Response:**
+```json
+{
+  "message": "Podcast deleted successfully",
+  "deletedAt": "2024-01-15T15:30:00.000Z"
+}
+```
+
+### Verify Soft Delete
+
+```bash
+# This will return 404 (not found) by default
+curl -X GET "$BASE_URL/podcasts/$PODCAST_ID" \
+  -H "Authorization: Bearer $TOKEN"
+
+# Include deleted records
+curl -X GET "$BASE_URL/podcasts/$PODCAST_ID?includeDeleted=true" \
+  -H "Authorization: Bearer $TOKEN"
+```
+
+### Restore Deleted Podcast
+
+```bash
+curl -X POST "$BASE_URL/podcasts/$PODCAST_ID/restore" \
+  -H "Authorization: Bearer $TOKEN"
+```
+
+## 🏗️ Season Management
+
+### Create Season
+
+```bash
+curl -X POST "$BASE_URL/podcasts/$PODCAST_ID/seasons" \
+  -H "Authorization: Bearer $TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "number": 1
+  }'
+```
+
+### Get Podcast with Seasons
+
+```bash
+curl -X GET "$BASE_URL/podcasts/$PODCAST_ID" \
+  -H "Authorization: Bearer $TOKEN" \
+  -H "Accept-Language: en"
+```
+
+**Response with Seasons:**
+```json
+{
+  "id": "clh0000000000000000000002",
+  "title": "Technology Podcast",
+  "slug": "tech-podcast",
+  "seasons": [
+    {
+      "id": "clh0000000000000000000004",
+      "number": 1,
+      "episodeCount": 0
+    }
+  ],
+  "_count": {
+    "episodes": 0,
+    "seasons": 1
+  }
+}
+```
+
+## 📊 Advanced Queries
+
+### Complex Filtering
+
+```bash
+# Multiple filters
+curl -G "$BASE_URL/podcasts" \
+  -H "Authorization: Bearer $TOKEN" \
+  -d "category=technology" \
+  -d "language=ar" \
+  -d "page=1" \
+  -d "limit=5"
+
+# Search with filters
+curl -G "$BASE_URL/podcasts" \
+  -H "Authorization: Bearer $TOKEN" \
+  -d "search=AI" \
+  -d "category=technology" \
+  -d "includeDeleted=false"
+```
+
+### Include Deleted Records
+
+```bash
+# Get all podcasts including soft deleted
+curl -X GET "$BASE_URL/podcasts?includeDeleted=true" \
+  -H "Authorization: Bearer $TOKEN"
+
+# Get specific deleted podcast
+curl -X GET "$BASE_URL/podcasts/$PODCAST_ID?includeDeleted=true" \
+  -H "Authorization: Bearer $TOKEN"
+```
+
+### Statistics and Counts
+
+```bash
+# Get podcast with episode statistics
+curl -X GET "$BASE_URL/podcasts/$PODCAST_ID/stats" \
+  -H "Authorization: Bearer $TOKEN"
+```
+
+## 🔍 Error Handling
+
+### Validation Errors
+
+```bash
+# Invalid data will return validation errors
+curl -X POST "$BASE_URL/podcasts" \
+  -H "Authorization: Bearer $TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "title": "Invalid - missing multilingual structure",
+    "slug": "Invalid Slug With Spaces!"
+  }'
+```
+
+**Error Response:**
+```json
+{
+  "message": "Validation failed",
+  "errors": [
+    {
+      "field": "title",
+      "message": "Title must be a multilingual object with ar and en properties",
+      "code": "invalid_type"
+    },
+    {
+      "field": "slug",
+      "message": "Invalid slug format. Use lowercase letters, numbers, and hyphens only",
+      "code": "invalid_string"
+    }
+  ],
+  "statusCode": 400
+}
+```
+
+### Duplicate Slug
+
+```bash
+# Trying to create podcast with existing slug
+curl -X POST "$BASE_URL/podcasts" \
+  -H "Authorization: Bearer $TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "title": {
+      "ar": "بودكاست آخر",
+      "en": "Another Podcast"
+    },
+    "slug": "tech-podcast"
+  }'
+```
+
+**Error Response:**
+```json
+{
+  "message": "Podcast with this slug already exists",
+  "error": "Conflict",
+  "statusCode": 409
+}
+```
+
+## 💡 Best Practices
+
+### 1. Always Use Multilingual Content
+```json
+{
+  "title": {
+    "ar": "النص باللغة العربية",
+    "en": "Text in English"
+  }
+}
+```
+
+### 2. Validate Slugs Client-Side
+```javascript
+function isValidSlug(slug) {
+  return /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug);
+}
+```
+
+### 3. Handle Language Preferences
+```bash
+# Use Accept-Language header for user preference
+curl -H "Accept-Language: ar" "$BASE_URL/podcasts"
+
+# Or use query parameter for explicit language
+curl "$BASE_URL/podcasts?lang=en"
+```
+
+### 4. Implement Proper Pagination
+```javascript
+async function getAllPodcasts() {
+  let page = 1;
+  let allPodcasts = [];
+  let hasMore = true;
+
+  while (hasMore) {
+    const response = await fetch(`/api/v1/podcasts?page=${page}&limit=50`);
+    const data = await response.json();
+    
+    allPodcasts.push(...data.data);
+    hasMore = page < data.totalPages;
+    page++;
+  }
+
+  return allPodcasts;
+}
+```
+
+## 🔗 Related Resources
+
+- [Authentication Guide](/docs/authentication)
+- [Episode Management](/examples/episode-management)
+- [Media Upload](/examples/media-upload)
+- [API Reference](/api)
+
+---
+
+*Need more examples? Check out our [complete examples collection](/examples) or [contact support](mailto:support@thmanya.com).*
+

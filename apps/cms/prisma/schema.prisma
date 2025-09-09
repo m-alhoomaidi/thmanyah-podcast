@@ -1,0 +1,187 @@
+// prisma/schema.prisma
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum AdminRole {
+  ADMIN
+  EDITOR
+}
+
+enum PublishStatus {
+  DRAFT
+  IN_REVIEW
+  PUBLISHED
+  ARCHIVED
+}
+
+model AdminUser {
+  id           String    @id @default(cuid())
+  email        String    @unique
+  passwordHash String
+  role         AdminRole @default(EDITOR)
+  isActive     Boolean   @default(true)
+
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  deletedAt DateTime?
+}
+
+model Podcast {
+  id          String   @id @default(cuid())
+  title       Json     // { "ar": "العنوان بالعربي", "en": "Title in English" }
+  slug        String   @unique
+  description Json?    // { "ar": "الوصف بالعربي", "en": "Description in English" }
+  coverKey    String?  // MinIO object key for cover image
+  category    String?
+  language    String   @default("ar") // Primary language, but content supports multiple
+
+  seasons   Season[]
+  episodes  Episode[]
+
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  deletedAt DateTime?
+
+  @@index([category])
+  @@index([language])
+  
+}
+
+model Season {
+  id        String   @id @default(cuid())
+  number    Int
+  podcast   Podcast  @relation(fields: [podcastId], references: [id], onDelete: Cascade)
+  podcastId String
+
+  episodes  Episode[]
+
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  deletedAt DateTime?
+
+  @@unique([podcastId, number])
+  
+}
+
+enum MediaSourceType {
+  INTERNAL  // Uploaded to our MinIO
+  YOUTUBE
+  SPOTIFY
+  APPLE_PODCASTS
+  GOOGLE_PODCASTS
+  SOUNDCLOUD
+  EXTERNAL_URL
+}
+
+model Episode {
+  id            String        @id @default(cuid())
+  title         Json          // { "ar": "عنوان الحلقة", "en": "Episode Title" }
+  slug          String        @unique
+  status        PublishStatus @default(DRAFT)
+  publishAt     DateTime?
+  durationSec   Int?
+  summary       Json?         // { "ar": "ملخص قصير", "en": "Short summary" }
+  description   Json?         // { "ar": "وصف مفصل", "en": "Detailed description" }
+  metadata      Json?         // any extra fields you want (e.g., chapter markers)
+
+  // relations
+  podcast     Podcast? @relation(fields: [podcastId], references: [id], onDelete: SetNull)
+  podcastId   String?
+  season      Season?  @relation(fields: [seasonId], references: [id], onDelete: SetNull)
+  seasonId    String?
+
+  // Media Sources - Hybrid Approach
+  // Internal MinIO storage
+  thumbKey    String?  // thumbnail image key (MinIO)
+  mediaKey    String?  // video/audio main file key (MinIO)
+  captionsKey String?  // e.g., VTT/SRT object key (MinIO)
+  
+  // External URLs
+  mediaSourceType MediaSourceType @default(INTERNAL)
+  externalUrl     String?          // YouTube, Spotify, etc. URLs
+  thumbnailUrl    String?          // External thumbnail URL
+  captionsUrl     String?          // External captions URL
+  
+  // Common fields
+  transcript  String?  // plain text transcript
+  
+  // External platform metadata
+  externalId       String? // YouTube video ID, Spotify episode ID, etc.
+  platformMetadata Json?   // Platform-specific data (view counts, likes, etc.)
+
+  // joins
+  people EpisodePerson[]
+  tags   EpisodeTag[]
+
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  deletedAt DateTime?
+
+  // Helpful indexes for read paths
+  @@index([status, publishAt])
+  @@index([podcastId, seasonId, status, publishAt])
+  @@index([title])
+  @@index([mediaSourceType])
+  @@index([externalId])
+  
+}
+
+model Person {
+  id        String   @id @default(cuid())
+  name      Json     // { "ar": "الاسم بالعربي", "en": "Name in English" }
+  role      String?  // host, guest, editor, etc.
+  bio       Json?    // { "ar": "السيرة الذاتية", "en": "Biography" }
+  avatarKey String?  // MinIO key if you store avatars
+
+  episodes  EpisodePerson[]
+
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  deletedAt DateTime?
+
+  @@index([name])
+ 
+}
+
+model Tag {
+  id       String @id @default(cuid())
+  name     Json   @unique // { "ar": "التكنولوجيا", "en": "Technology" }
+
+  episodes EpisodeTag[]
+
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  deletedAt DateTime?
+
+  
+}
+
+model EpisodePerson {
+  episode   Episode @relation(fields: [episodeId], references: [id], onDelete: Cascade)
+  episodeId String
+  person    Person  @relation(fields: [personId], references: [id], onDelete: Cascade)
+  personId  String
+  role      String? // override per-episode (e.g., "guest")
+
+  deletedAt DateTime?
+
+  @@id([episodeId, personId])
+}
+
+model EpisodeTag {
+  episode   Episode @relation(fields: [episodeId], references: [id], onDelete: Cascade)
+  episodeId String
+  tag       Tag     @relation(fields: [tagId], references: [id], onDelete: Cascade)
+  tagId     String
+  
+  deletedAt DateTime?
+
+  @@id([episodeId, tagId])
+}

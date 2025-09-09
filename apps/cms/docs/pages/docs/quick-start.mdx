@@ -1,0 +1,318 @@
+# Quick Start Guide
+
+Get up and running with the Thmanya Podcast CMS API in just a few minutes! This guide will walk you through creating your first podcast and episode.
+
+## 🎯 What You'll Build
+
+By the end of this guide, you'll have:
+- ✅ Authenticated with the API
+- ✅ Created a multilingual podcast
+- ✅ Uploaded a media file
+- ✅ Created an episode with that media
+- ✅ Published your content
+
+## 🚀 Prerequisites
+
+- **API Access**: Running CMS instance (local or hosted)
+- **Admin Account**: Email and password for authentication
+- **HTTP Client**: cURL, Postman, or similar tool
+- **Media File**: Audio/video file to upload (optional)
+
+## 📋 Step-by-Step Tutorial
+
+### Step 1: Authenticate
+
+First, obtain your JWT token:
+
+```bash
+curl -X POST http://localhost:3000/api/v1/auth/login \
+  -H "Content-Type: application/json" \
+  -d '{
+    "email": "admin@thmanya.com",
+    "password": "admin123456"
+  }'
+```
+
+**Response:**
+```json
+{
+  "accessToken": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
+  "tokenType": "Bearer",
+  "expiresIn": 3600,
+  "user": {
+    "id": "clh0000000000000000000001",
+    "email": "admin@thmanya.com",
+    "role": "ADMIN"
+  }
+}
+```
+
+💡 **Save the token** - you'll need it for all subsequent requests!
+
+### Step 2: Create a Podcast
+
+Create your first multilingual podcast:
+
+```bash
+TOKEN="your-token-here"
+
+curl -X POST http://localhost:3000/api/v1/podcasts \
+  -H "Authorization: Bearer $TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "title": {
+      "ar": "بودكاست التكنولوجيا",
+      "en": "Technology Podcast"
+    },
+    "slug": "tech-podcast",
+    "description": {
+      "ar": "بودكاست يناقش أحدث التقنيات والابتكارات",
+      "en": "A podcast discussing the latest technologies and innovations"
+    },
+    "category": "technology",
+    "language": "ar"
+  }'
+```
+
+**Response:**
+```json
+{
+  "id": "clh0000000000000000000002",
+  "title": {
+    "ar": "بودكاست التكنولوجيا",
+    "en": "Technology Podcast"
+  },
+  "slug": "tech-podcast",
+  "description": {
+    "ar": "بودكاست يناقش أحدث التقنيات والابتكارات",
+    "en": "A podcast discussing the latest technologies and innovations"
+  },
+  "category": "technology",
+  "language": "ar",
+  "createdAt": "2024-01-15T10:00:00Z",
+  "updatedAt": "2024-01-15T10:00:00Z"
+}
+```
+
+🎉 **Great!** Your podcast is created. Note the `id` for the next steps.
+
+### Step 3: Upload Media (Optional)
+
+If you have a media file, upload it:
+
+```bash
+curl -X POST http://localhost:3000/api/v1/media/upload \
+  -H "Authorization: Bearer $TOKEN" \
+  -F "file=@/path/to/your/audio.mp3" \
+  -F "mediaType=audio" \
+  -F "folder=episodes/audio/"
+```
+
+**Response:**
+```json
+{
+  "key": "episodes/audio/1705312800000_audio.mp3",
+  "url": "https://minio.example.com/bucket/episodes/audio/1705312800000_audio.mp3",
+  "originalName": "audio.mp3",
+  "size": 15728640,
+  "mimeType": "audio/mpeg",
+  "mediaType": "audio"
+}
+```
+
+💾 **Save the key** - you'll use it when creating the episode!
+
+### Step 4: Create an Episode
+
+Now create an episode for your podcast:
+
+#### Option A: With Internal Media (if you uploaded a file)
+```bash
+PODCAST_ID="clh0000000000000000000002"
+MEDIA_KEY="episodes/audio/1705312800000_audio.mp3"
+
+curl -X POST http://localhost:3000/api/v1/episodes \
+  -H "Authorization: Bearer $TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "title": {
+      "ar": "الحلقة الأولى: مقدمة في الذكاء الاصطناعي",
+      "en": "Episode 1: Introduction to Artificial Intelligence"
+    },
+    "slug": "episode-1-ai-intro",
+    "summary": {
+      "ar": "نظرة عامة على الذكاء الاصطناعي وتطبيقاته",
+      "en": "An overview of artificial intelligence and its applications"
+    },
+    "description": {
+      "ar": "في هذه الحلقة، نستكشف عالم الذكاء الاصطناعي ونناقش كيف يؤثر على حياتنا اليومية",
+      "en": "In this episode, we explore the world of AI and discuss how it impacts our daily lives"
+    },
+    "podcastId": "' + PODCAST_ID + '",
+    "mediaSourceType": "INTERNAL",
+    "mediaKey": "' + MEDIA_KEY + '",
+    "durationSec": 1800,
+    "status": "PUBLISHED"
+  }'
+```
+
+#### Option B: With External Media (YouTube/Spotify)
+```bash
+curl -X POST http://localhost:3000/api/v1/episodes \
+  -H "Authorization: Bearer $TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "title": {
+      "ar": "الحلقة الأولى: مقدمة في الذكاء الاصطناعي",
+      "en": "Episode 1: Introduction to Artificial Intelligence"
+    },
+    "slug": "episode-1-ai-intro",
+    "summary": {
+      "ar": "نظرة عامة على الذكاء الاصطناعي وتطبيقاته",
+      "en": "An overview of artificial intelligence and its applications"
+    },
+    "podcastId": "' + PODCAST_ID + '",
+    "mediaSourceType": "YOUTUBE",
+    "externalUrl": "https://www.youtube.com/watch?v=abc123",
+    "externalId": "abc123",
+    "thumbnailUrl": "https://img.youtube.com/vi/abc123/maxresdefault.jpg",
+    "durationSec": 1800,
+    "status": "PUBLISHED"
+  }'
+```
+
+**Response:**
+```json
+{
+  "id": "clh0000000000000000000003",
+  "title": {
+    "ar": "الحلقة الأولى: مقدمة في الذكاء الاصطناعي",
+    "en": "Episode 1: Introduction to Artificial Intelligence"
+  },
+  "slug": "episode-1-ai-intro",
+  "status": "PUBLISHED",
+  "durationSec": 1800,
+  "mediaSourceType": "INTERNAL",
+  "mediaKey": "episodes/audio/1705312800000_audio.mp3",
+  "podcastId": "clh0000000000000000000002",
+  "createdAt": "2024-01-15T10:30:00Z"
+}
+```
+
+### Step 5: Verify Your Content
+
+Check that everything was created correctly:
+
+```bash
+# Get your podcast with episodes
+curl -X GET "http://localhost:3000/api/v1/podcasts/$PODCAST_ID" \
+  -H "Authorization: Bearer $TOKEN" \
+  -H "Accept-Language: en"
+```
+
+**Response:**
+```json
+{
+  "id": "clh0000000000000000000002",
+  "title": "Technology Podcast",
+  "slug": "tech-podcast",
+  "description": "A podcast discussing the latest technologies and innovations",
+  "episodes": [
+    {
+      "id": "clh0000000000000000000003",
+      "title": "Episode 1: Introduction to Artificial Intelligence",
+      "slug": "episode-1-ai-intro",
+      "status": "PUBLISHED",
+      "durationSec": 1800
+    }
+  ],
+  "_count": {
+    "episodes": 1,
+    "seasons": 0
+  }
+}
+```
+
+## 🎊 Congratulations!
+
+You've successfully:
+- ✅ Created a multilingual podcast
+- ✅ Uploaded media or configured external media
+- ✅ Created and published an episode
+- ✅ Verified your content
+
+## 🔄 What's Next?
+
+### Explore More Features
+- **[Add People](/docs/podcast-management#managing-people)** - Add hosts and guests to episodes
+- **[Create Tags](/docs/podcast-management#managing-tags)** - Organize content with tags
+- **[Manage Seasons](/docs/podcast-management#seasons)** - Organize episodes into seasons
+- **[Media Management](/docs/media-management)** - Advanced file handling
+
+### Try Different Languages
+```bash
+# Get content in Arabic
+curl -H "Accept-Language: ar" -H "Authorization: Bearer $TOKEN" \
+  http://localhost:3000/api/v1/podcasts
+
+# Get content in English  
+curl -H "Accept-Language: en" -H "Authorization: Bearer $TOKEN" \
+  http://localhost:3000/api/v1/podcasts
+```
+
+### Advanced Operations
+```bash
+# Search episodes
+curl -G http://localhost:3000/api/v1/episodes \
+  -H "Authorization: Bearer $TOKEN" \
+  -d "search=artificial intelligence" \
+  -d "status=PUBLISHED" \
+  -d "page=1" \
+  -d "limit=10"
+
+# Filter by date range
+curl -G http://localhost:3000/api/v1/episodes \
+  -H "Authorization: Bearer $TOKEN" \
+  -d "publishedAfter=2024-01-01" \
+  -d "publishedBefore=2024-12-31"
+```
+
+## 🛠️ SDKs and Tools
+
+### JavaScript/TypeScript SDK
+```bash
+npm install @thmanya/podcast-cms-sdk
+```
+
+```typescript
+import { PodcastCMS } from '@thmanya/podcast-cms-sdk';
+
+const cms = new PodcastCMS({
+  baseURL: 'http://localhost:3000/api/v1',
+  token: 'your-jwt-token'
+});
+
+// Type-safe operations
+const podcast = await cms.podcasts.create({
+  title: { ar: 'عنوان', en: 'Title' },
+  slug: 'my-podcast'
+});
+```
+
+### Postman Collection
+Import our [Postman collection](./assets/postman-collection.json) for interactive testing.
+
+### OpenAPI Spec
+Download the [OpenAPI specification](http://localhost:3000/api-json) for code generation.
+
+## 🆘 Need Help?
+
+- **[API Reference](/api)** - Complete endpoint documentation
+- **[Examples](/examples)** - More detailed examples
+- **[Troubleshooting](/docs/troubleshooting)** - Common issues and solutions
+- **[Support](mailto:support@thmanya.com)** - Contact our team
+
+---
+
+*Ready to build something amazing? Dive into our [complete API reference](/api) or explore [advanced examples](/examples).*
+
