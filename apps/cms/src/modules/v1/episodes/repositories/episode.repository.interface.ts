@@ -13,13 +13,11 @@ export interface EpisodeEntity {
   podcastId?: string | null;
   seasonId?: string | null;
   mediaSourceType: string;
-  thumbKey?: string | null;
-  mediaKey?: string | null;
-  captionsKey?: string | null;
+
   externalUrl?: string | null;
   thumbnailUrl?: string | null;
   captionsUrl?: string | null;
-  transcript?: string | null;
+  transcript?: any | null;
   externalId?: string | null;
   platformMetadata?: any;
   createdAt: Date;

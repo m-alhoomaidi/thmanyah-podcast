@@ -53,7 +53,6 @@ export class PrismaPodcastRepository implements PodcastRepository {
             status: true,
             publishAt: true,
             durationSec: true,
-            thumbKey: true,
           },
         },
         _count: {
@@ -173,7 +172,6 @@ export class PrismaPodcastRepository implements PodcastRepository {
             status: true,
             publishAt: true,
             durationSec: true,
-            thumbKey: true,
           },
         },
       },
