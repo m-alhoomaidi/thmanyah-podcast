@@ -119,26 +119,6 @@ CREATE TABLE "episode_tag" (
     CONSTRAINT "episode_tag_pkey" PRIMARY KEY ("episode_id","tag_id")
 );
 
--- CreateTable
-CREATE TABLE "search_index" (
-    "id" TEXT NOT NULL,
-    "doc_id" TEXT NOT NULL,
-    "kind" TEXT NOT NULL,
-    "lang" TEXT NOT NULL,
-    "title_text" TEXT NOT NULL,
-    "body_text" TEXT NOT NULL,
-    "extra_text" TEXT,
-    "podcast_id" TEXT,
-    "publish_at" TIMESTAMP(3),
-    "status" TEXT,
-    "created_at" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    "updated_at" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    "search_vec" BYTEA,
-    "deleted_at" TIMESTAMP(3),
-
-    CONSTRAINT "search_index_pkey" PRIMARY KEY ("id")
-);
-
 -- CreateIndex
 CREATE UNIQUE INDEX "admin_user_email_key" ON "admin_user"("email");
 

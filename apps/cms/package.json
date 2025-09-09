@@ -19,6 +19,7 @@
     "test:debug": "node --inspect-brk -r tsconfig-paths/register -r ts-node/register node_modules/.bin/jest --runInBand",
     "test:e2e": "jest --config ./test/jest-e2e.json",
     "db:seed": "node scripts/seed.js",
+    "search:setup": "node scripts/setup-search-simple.js",
     "docs:dev": "zudoku dev",
     "docs:build": "zudoku build",
     "docs:serve": "zudoku serve"

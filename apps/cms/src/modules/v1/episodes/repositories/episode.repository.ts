@@ -304,7 +304,6 @@ export class PrismaEpisodeRepository implements EpisodeRepository {
           slug: true,
           category: true,
           language: true,
-          coverKey: true,
         },
       },
       season: {
@@ -320,7 +319,7 @@ export class PrismaEpisodeRepository implements EpisodeRepository {
               id: true,
               name: true,
               role: true,
-              avatarKey: true,
+              avatarUrl: true,
             },
           },
         },

@@ -12,9 +12,6 @@ export interface EpisodeDocument {
   publishAt: string;
   durationSec?: number;
   status: string;
-  thumbKey?: string;
-  mediaKey?: string;
-  captionsKey?: string;
   metadata?: any;
   podcast: {
     id: string;
@@ -22,7 +19,6 @@ export interface EpisodeDocument {
     slug: string;
     category?: string;
     language: string;
-    coverKey?: string;
   };
   season?: {
     id: string;
@@ -32,7 +28,7 @@ export interface EpisodeDocument {
     id: string;
     name: string;
     role?: string;
-    avatarKey?: string;
+    avatarUrl?: string;
   }>;
   tags: Array<{
     id: string;
@@ -49,7 +45,6 @@ export interface PodcastDocument {
   description?: string;
   category?: string;
   language: string;
-  coverKey?: string;
   episodeCount: number;
   totalDuration?: number;
   latestEpisodeDate?: string;
@@ -154,9 +149,7 @@ export class ElasticsearchService implements OnModuleInit {
               publishAt: { type: 'date' },
               durationSec: { type: 'integer' },
               status: { type: 'keyword' },
-              thumbKey: { type: 'keyword' },
-              mediaKey: { type: 'keyword' },
-              captionsKey: { type: 'keyword' },
+
               metadata: { type: 'object', enabled: false },
               podcast: {
                 type: 'object',
@@ -166,7 +159,6 @@ export class ElasticsearchService implements OnModuleInit {
                   slug: { type: 'keyword' },
                   category: { type: 'keyword' },
                   language: { type: 'keyword' },
-                  coverKey: { type: 'keyword' },
                 },
               },
               season: {
@@ -182,7 +174,7 @@ export class ElasticsearchService implements OnModuleInit {
                   id: { type: 'keyword' },
                   name: { type: 'text', analyzer: 'arabic_analyzer' },
                   role: { type: 'keyword' },
-                  avatarKey: { type: 'keyword' },
+                  avatarUrl: { type: 'keyword' },
                 },
               },
               tags: {
@@ -242,7 +234,6 @@ export class ElasticsearchService implements OnModuleInit {
               description: { type: 'text', analyzer: 'arabic_analyzer' },
               category: { type: 'keyword' },
               language: { type: 'keyword' },
-              coverKey: { type: 'keyword' },
               episodeCount: { type: 'integer' },
               totalDuration: { type: 'integer' },
               latestEpisodeDate: { type: 'date' },
@@ -316,7 +307,10 @@ export class ElasticsearchService implements OnModuleInit {
           _score: hit._score,
           highlight: hit.highlight,
         })),
-        total: typeof response.hits.total === 'number' ? response.hits.total : response.hits.total?.value || 0,
+        total:
+          typeof response.hits.total === 'number'
+            ? response.hits.total
+            : response.hits.total?.value || 0,
         maxScore: response.hits.max_score,
       };
     } catch (error) {
@@ -373,7 +367,10 @@ export class ElasticsearchService implements OnModuleInit {
 
       return {
         hits: response.hits.hits.map((hit: any) => hit._source),
-        total: typeof response.hits.total === 'number' ? response.hits.total : response.hits.total?.value || 0,
+        total:
+          typeof response.hits.total === 'number'
+            ? response.hits.total
+            : response.hits.total?.value || 0,
       };
     } catch (error) {
       this.logger.error('Failed to search podcasts:', error);

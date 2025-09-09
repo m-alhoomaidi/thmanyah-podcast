@@ -5,7 +5,7 @@ export interface PersonEntity {
   name: any; // JSON for multilingual
   role?: string | null;
   bio?: any; // JSON for multilingual
-  avatarKey?: string | null;
+  avatarUrl?: string | null;
   createdAt: Date;
   updatedAt: Date;
   episodes?: any[];
@@ -18,14 +18,14 @@ export interface CreatePersonData {
   name: any;
   role?: string;
   bio?: any;
-  avatarKey?: string;
+  avatarUrl?: string;
 }
 
 export interface UpdatePersonData {
   name?: any;
   role?: string;
   bio?: any;
-  avatarKey?: string;
+  avatarUrl?: string;
 }
 
 export interface PersonRepository

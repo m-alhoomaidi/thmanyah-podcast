@@ -176,19 +176,12 @@ export class EpisodeResponseDto {
   description?: string;
 
   @ApiPropertyOptional()
-  thumbKey?: string;
-
-  @ApiPropertyOptional()
-  mediaKey?: string;
-
-  @ApiPropertyOptional()
   podcast?: {
     id: string;
     title: string;
     slug: string;
     category?: string;
     language: string;
-    coverKey?: string;
   };
 
   @ApiPropertyOptional()
@@ -202,7 +195,7 @@ export class EpisodeResponseDto {
     id: string;
     name: string;
     role?: string;
-    avatarKey?: string;
+    avatarUrl?: string;
   }>;
 
   @ApiPropertyOptional()
@@ -248,7 +241,6 @@ export class PodcastsResponseDto {
     title: string;
     slug: string;
     description?: string;
-    coverKey?: string;
     category?: string;
     language: string;
     episodeCount: number;
@@ -280,9 +272,6 @@ export class PodcastDetailResponseDto {
 
   @ApiPropertyOptional()
   description?: string;
-
-  @ApiPropertyOptional()
-  coverKey?: string;
 
   @ApiPropertyOptional()
   category?: string;

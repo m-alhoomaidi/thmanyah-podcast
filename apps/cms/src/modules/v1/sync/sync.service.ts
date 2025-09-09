@@ -24,32 +24,34 @@ export class SyncService {
         publishAt: episodeData.publishAt?.toISOString(),
         durationSec: episodeData.durationSec,
         status: episodeData.status,
-        thumbKey: episodeData.thumbKey,
-        mediaKey: episodeData.mediaKey,
-        captionsKey: episodeData.captionsKey,
         metadata: episodeData.metadata,
-        podcast: episodeData.podcast ? {
-          id: episodeData.podcast.id,
-          title: episodeData.podcast.title,
-          slug: episodeData.podcast.slug,
-          category: episodeData.podcast.category,
-          language: episodeData.podcast.language,
-          coverKey: episodeData.podcast.coverKey,
-        } : null,
-        season: episodeData.season ? {
-          id: episodeData.season.id,
-          number: episodeData.season.number,
-        } : null,
-        people: episodeData.people?.map((ep: any) => ({
-          id: ep.person.id,
-          name: ep.person.name,
-          role: ep.role || ep.person.role,
-          avatarKey: ep.person.avatarKey,
-        })) || [],
-        tags: episodeData.tags?.map((et: any) => ({
-          id: et.tag.id,
-          name: et.tag.name,
-        })) || [],
+        podcast: episodeData.podcast
+          ? {
+              id: episodeData.podcast.id,
+              title: episodeData.podcast.title,
+              slug: episodeData.podcast.slug,
+              category: episodeData.podcast.category,
+              language: episodeData.podcast.language,
+            }
+          : null,
+        season: episodeData.season
+          ? {
+              id: episodeData.season.id,
+              number: episodeData.season.number,
+            }
+          : null,
+        people:
+          episodeData.people?.map((ep: any) => ({
+            id: ep.person.id,
+            name: ep.person.name,
+            role: ep.role || ep.person.role,
+            avatarUrl: ep.person.avatarUrl,
+          })) || [],
+        tags:
+          episodeData.tags?.map((et: any) => ({
+            id: et.tag.id,
+            name: et.tag.name,
+          })) || [],
         createdAt: episodeData.createdAt?.toISOString(),
         updatedAt: episodeData.updatedAt?.toISOString(),
       };
@@ -90,15 +92,19 @@ export class SyncService {
         description: podcastData.description,
         category: podcastData.category,
         language: podcastData.language,
-        coverKey: podcastData.coverKey,
         episodeCount: podcastData._count?.episodes || 0,
-        totalDuration: podcastData.episodes?.reduce((sum: number, ep: any) => sum + (ep.durationSec || 0), 0) || 0,
+        totalDuration:
+          podcastData.episodes?.reduce(
+            (sum: number, ep: any) => sum + (ep.durationSec || 0),
+            0,
+          ) || 0,
         latestEpisodeDate: podcastData.episodes?.[0]?.publishAt?.toISOString(),
-        seasons: podcastData.seasons?.map((season: any) => ({
-          id: season.id,
-          number: season.number,
-          episodeCount: season._count?.episodes || 0,
-        })) || [],
+        seasons:
+          podcastData.seasons?.map((season: any) => ({
+            id: season.id,
+            number: season.number,
+            episodeCount: season._count?.episodes || 0,
+          })) || [],
         createdAt: podcastData.createdAt?.toISOString(),
         updatedAt: podcastData.updatedAt?.toISOString(),
       };

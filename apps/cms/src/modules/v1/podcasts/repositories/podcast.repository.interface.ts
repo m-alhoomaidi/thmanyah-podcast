@@ -5,7 +5,6 @@ export interface PodcastEntity {
   title: any; // JSON for multilingual
   slug: string;
   description?: any; // JSON for multilingual
-  coverKey?: string | null;
   category?: string | null;
   language: string;
   createdAt: Date;
@@ -23,7 +22,6 @@ export interface CreatePodcastData {
   title: any;
   slug: string;
   description?: any;
-  coverKey?: string;
   category?: string;
   language?: string;
 }
@@ -31,7 +29,6 @@ export interface CreatePodcastData {
 export interface UpdatePodcastData {
   title?: any;
   description?: any;
-  coverKey?: string;
   category?: string;
   language?: string;
 }

@@ -138,7 +138,7 @@ model Person {
   name      Json     @map("name") // { "ar": "الاسم بالعربي", "en": "Name in English" }
   role      String?  @map("role") // host, guest, editor, etc.
   bio       Json?    @map("bio") // { "ar": "السيرة الذاتية", "en": "Biography" }
-  avtarUrl  String?  @map("avtar_url") 
+  avatarUrl  String?  @map("avatar_url") 
   episodes  EpisodePerson[]
 
   createdAt DateTime  @default(now())
@@ -190,25 +190,3 @@ model EpisodeTag {
 
 
 
-model SearchIndex {
-  id       String @id @default(cuid())
-  docId     String   @map("doc_id")
-  kind      String @map("kind")
-  lang      String @map("lang")
-  titleText String   @map("title_text")
-  bodyText  String   @map("body_text")
-  extraText String?  @map("extra_text")
-  podcastId String?  @map("podcast_id")
-  publishAt DateTime? @map("publish_at")
-  status    String? @map("status")
-  createdAt DateTime  @default(now()) @map("created_at")
-  updatedAt DateTime  @default(now()) @map("updated_at")
-
-  // Not managed by Prisma (computed in DB)
-  searchVec Bytes? @map("search_vec") @ignore
-  deletedAt DateTime? @map("deleted_at")
-
-  @@map("search_index")
-
- 
-}
