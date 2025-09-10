@@ -177,7 +177,7 @@ export class SearchService {
       episode.description,
       episode.transcript,
     ];
-
+    
     return fields.some((field) => {
       if (!field) return false;
       if (typeof field === 'object' && field[language]) {

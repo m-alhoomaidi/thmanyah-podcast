@@ -14,7 +14,7 @@ datasource db {
 model SearchQuery {
   id           String   @id @default(cuid())
   query        String   @map("query")
-  language     String?  @map("language")
+  language     String @map("language") @default("ar")
   filters      Json?    @map("filters") // Store search filters as JSON
   resultsCount Int      @default(0) @map("results_count")
   searchTime   Int?     @map("search_time") // Search time in milliseconds
@@ -38,7 +38,7 @@ model SearchAnalytics {
   id            String    @id @default(cuid())
   searchQueryId String    @map("search_query_id")
   query         String    @map("query")
-  language      String?   @map("language")
+  language      String   @map("language") @default("ar")
   resultsCount  Int       @default(0) @map("results_count")
   searchTime    Int?      @map("search_time") // Search time in milliseconds
   userId        String?   @map("user_id")
@@ -64,7 +64,7 @@ model SearchAnalytics {
 model PopularSearch {
   id           String   @id @default(cuid())
   query        String   @unique @map("query")
-  language     String?  @map("language")
+  language     String   @map("language") @default("ar")
   searchCount  Int      @default(1) @map("search_count")
   lastSearched DateTime @default(now()) @map("last_searched")
   createdAt    DateTime @default(now()) @map("created_at")
@@ -80,7 +80,7 @@ model PopularSearch {
 model SearchSuggestion {
   id         String   @id @default(cuid())
   suggestion String   @map("suggestion")
-  language   String?  @map("language")
+  language   String   @map("language") @default("ar")
   type       String?  @map("type") // 'query', 'entity', 'tag'
   entityId   String?  @map("entity_id") // If it's an entity suggestion
   popularity Int      @default(1) @map("popularity")
