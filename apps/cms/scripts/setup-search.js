@@ -18,7 +18,7 @@ async function setupSimpleSearchIndexes() {
 
     try {
       // 1. Create the search_index table
-      console.log('   📋 Creating search_index table...');
+      console.log('📋 Creating search_index table...');
       await prisma.$executeRaw`
         CREATE TABLE IF NOT EXISTS "search_index" (
           "id" TEXT NOT NULL,

@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { PrismaService } from '@providers/prisma/prisma.service';
+import { PrismaService } from '@thmanya/backend-core';
 import { TagRepository, TagEntity, CreateTagData, UpdateTagData } from './tag.repository.interface';
 
 @Injectable()

@@ -35,6 +35,7 @@ export interface UpdatePodcastData {
 
 export interface PodcastRepository
   extends BaseRepository<PodcastEntity, CreatePodcastData, UpdatePodcastData> {
+  findByIds(ids: string[]): Promise<PodcastEntity[]>;
   findBySlug(
     slug: string,
     includeDeleted?: boolean,

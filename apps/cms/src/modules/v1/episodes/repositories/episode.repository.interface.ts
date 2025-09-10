@@ -83,6 +83,7 @@ export interface EpisodeSearchOptions {
 
 export interface EpisodeRepository
   extends BaseRepository<EpisodeEntity, CreateEpisodeData, UpdateEpisodeData> {
+  findByIds(ids: string[]): Promise<EpisodeEntity[]>;
   findBySlug(slug: string): Promise<EpisodeEntity | null>;
   findByPodcast(
     podcastId: string,

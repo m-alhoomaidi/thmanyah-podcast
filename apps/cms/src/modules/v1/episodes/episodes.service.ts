@@ -1,9 +1,14 @@
 import { Injectable, NotFoundException, ConflictException, BadRequestException, Inject } from '@nestjs/common';
-import { PrismaService } from '@providers/prisma/prisma.service';
-import { CreateEpisodeDto, UpdateEpisodeDto, CreatePersonDto, CreateTagDto, PublishStatus, MediaSourceType } from './dto/episode.dto';
+import { PrismaService } from '@thmanya/backend-core';
+import {
+  CreateEpisodeDto,
+  UpdateEpisodeDto,
+  CreateTagDto,
+  PublishStatus,
+  MediaSourceType,
+} from './dto/episode.dto';
 import { MediaHelperService } from '@v1/media/services/media-helper.service';
 import { EpisodeRepository } from './repositories/episode.repository.interface';
-import { PersonRepository } from '@v1/people/repositories/person.repository.interface';
 import { TagRepository } from '@v1/tags/repositories/tag.repository.interface';
 import { SearchService } from '@v1/search/search.service';
 import { REPOSITORY_TOKENS } from '@common/constants/repository-tokens';
@@ -13,8 +18,6 @@ export class EpisodesService {
   constructor(
     @Inject(REPOSITORY_TOKENS.EPISODE_REPOSITORY)
     private episodeRepository: EpisodeRepository,
-    @Inject(REPOSITORY_TOKENS.PERSON_REPOSITORY)
-    private personRepository: PersonRepository,
     @Inject(REPOSITORY_TOKENS.TAG_REPOSITORY)
     private tagRepository: TagRepository,
     private mediaHelper: MediaHelperService,
@@ -164,6 +167,15 @@ export class EpisodesService {
     return episode;
   }
 
+  async getBatch(ids: string[]) {
+    if (!ids || ids.length === 0) {
+      return { episodes: [] };
+    }
+
+    const episodes = await this.episodeRepository.findByIds(ids);
+    return { episodes };
+  }
+
   async update(id: string, updateEpisodeDto: UpdateEpisodeDto) {
     const episode = await this.episodeRepository.findById(id);
 
@@ -240,56 +252,6 @@ export class EpisodesService {
     }
 
     return { message: 'Episode deleted successfully' };
-  }
-
-  // People management
-  async createPerson(createPersonDto: CreatePersonDto) {
-    return this.personRepository.create(createPersonDto);
-  }
-
-  async findAllPeople(page = 1, limit = 10, search?: string) {
-    let result;
-
-    if (search) {
-      result = await this.personRepository.searchByName(search, {
-        page,
-        limit,
-      });
-    } else {
-      result = await this.personRepository.findAll({ page, limit });
-    }
-
-    return {
-      people: result.data,
-      pagination: {
-        page: result.page,
-        limit: result.limit,
-        total: result.total,
-        totalPages: result.totalPages,
-      },
-    };
-  }
-
-  async updatePerson(id: string, updatePersonDto: Partial<CreatePersonDto>) {
-    const person = await this.personRepository.findById(id);
-
-    if (!person) {
-      throw new NotFoundException('Person not found');
-    }
-
-    return this.personRepository.update(id, updatePersonDto);
-  }
-
-  async deletePerson(id: string) {
-    const person = await this.personRepository.findById(id);
-
-    if (!person) {
-      throw new NotFoundException('Person not found');
-    }
-
-    await this.personRepository.delete(id);
-
-    return { message: 'Person deleted successfully' };
   }
 
   // Tags management

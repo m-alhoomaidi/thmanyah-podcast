@@ -92,6 +92,25 @@ export class PodcastsController {
     return this.podcastsService.findBySlug(slug);
   }
 
+  @Post('batch')
+  @ApiOperation({ summary: 'Get multiple podcasts by IDs' })
+  @ApiResponse({
+    status: 200,
+    description: 'Podcasts retrieved successfully',
+    schema: {
+      type: 'object',
+      properties: {
+        podcasts: {
+          type: 'array',
+          items: { $ref: '#/components/schemas/PodcastResponseDto' },
+        },
+      },
+    },
+  })
+  getBatch(@Body() body: { ids: string[] }) {
+    return this.podcastsService.getBatch(body.ids);
+  }
+
   @Patch(':id')
   @ApiOperation({ summary: 'Update podcast' })
   @ApiParam({ name: 'id', description: 'Podcast ID' })

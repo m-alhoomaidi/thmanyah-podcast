@@ -112,8 +112,8 @@ model Episode {
   transcript  Json?  @map("transcript") // plain text transcript
   
   // External platform metadata
-  externalId       String? @map("external_id")  // YouTube video ID, Spotify episode ID, etc.
-  platformMetadata Json?   @map("platform_metadata") // Platform-specific data (view counts, likes, etc.)
+  externalId       String? @map("external_id")  
+  platformMetadata Json?   @map("platform_metadata") 
 
   // joins
   people EpisodePerson[] 

@@ -1,6 +1,10 @@
 import { Injectable, NotFoundException, ConflictException, Inject } from '@nestjs/common';
-import { PrismaService } from '@providers/prisma/prisma.service';
-import { CreatePodcastDto, UpdatePodcastDto, CreateSeasonDto } from './dto/podcast.dto';
+import { PrismaService } from '@thmanya/backend-core';
+import {
+  CreatePodcastDto,
+  UpdatePodcastDto,
+  CreateSeasonDto,
+} from './dto/podcast.dto';
 import { PodcastRepository } from './repositories/podcast.repository.interface';
 import { SearchService } from '@v1/search/search.service';
 import { REPOSITORY_TOKENS } from '@common/constants/repository-tokens';
@@ -26,11 +30,9 @@ export class PodcastsService {
 
     const podcast = await this.podcastRepository.create(createPodcastDto);
 
-    // Index in search
     try {
       await this.searchService.indexPodcast(podcast.id);
     } catch (error) {
-      // Log error but don't fail the podcast creation
       console.error(`Failed to index podcast ${podcast.id} in search:`, error);
     }
 
@@ -83,6 +85,15 @@ export class PodcastsService {
     }
 
     return podcast;
+  }
+
+  async getBatch(ids: string[]) {
+    if (!ids || ids.length === 0) {
+      return { podcasts: [] };
+    }
+
+    const podcasts = await this.podcastRepository.findByIds(ids);
+    return { podcasts };
   }
 
   async update(id: string, updatePodcastDto: UpdatePodcastDto) {

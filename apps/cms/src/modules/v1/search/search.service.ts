@@ -1,5 +1,5 @@
 import { Injectable, Logger, Inject } from '@nestjs/common';
-import { PrismaService } from '@providers/prisma/prisma.service';
+import { PrismaService } from '@thmanya/backend-core';
 import {
   SearchIndexRecord,
   SearchRepository,
@@ -17,12 +17,8 @@ export class SearchService {
     private searchRepository: SearchRepository,
   ) {}
 
-  /**
-   * Index an episode in PostgreSQL search
-   */
   async indexEpisode(episodeId: string): Promise<boolean> {
     try {
-      // First, get the episode with all related data
       const episode = await this.prisma.episode.findUnique({
         where: { id: episodeId },
         include: {
@@ -40,15 +36,12 @@ export class SearchService {
       });
 
       if (!episode || episode.deletedAt || episode.status !== 'PUBLISHED') {
-        // Remove from search if exists
         await this.searchRepository.removeRecordsByDocId(episodeId, 'episode');
         return true;
       }
 
-      // Remove existing search records for this episode
       await this.searchRepository.removeRecordsByDocId(episodeId, 'episode');
 
-      // Create search records for each language
       const supportedLanguages = ['ar', 'en'];
       let indexedCount = 0;
 

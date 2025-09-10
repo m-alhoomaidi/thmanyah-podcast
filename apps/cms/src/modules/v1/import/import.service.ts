@@ -1,5 +1,5 @@
 import { Injectable, Logger } from '@nestjs/common';
-import { PrismaService } from '../../../providers/prisma/prisma.service';
+import { PrismaService } from '@thmanya/backend-core';
 import { MediaHelperService } from '../media/services/media-helper.service';
 import { MediaSourceType } from '../episodes/dto/episode.dto';
 

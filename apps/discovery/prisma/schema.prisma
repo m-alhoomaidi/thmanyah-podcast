@@ -1,0 +1,114 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// Search Analytics Tables
+model SearchQuery {
+  id           String   @id @default(cuid())
+  query        String   @map("query")
+  language     String?  @map("language")
+  filters      Json?    @map("filters") // Store search filters as JSON
+  resultsCount Int      @default(0) @map("results_count")
+  searchTime   Int?     @map("search_time") // Search time in milliseconds
+  userId       String?  @map("user_id") // Optional user tracking
+  ipAddress    String?  @map("ip_address") // For analytics
+  userAgent    String?  @map("user_agent") // For analytics
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @updatedAt @map("updated_at")
+
+  // Relations
+  searchAnalytics SearchAnalytics[]
+
+  @@unique([query, language])
+  @@index([query])
+  @@index([createdAt])
+  @@index([language])
+  @@map("search_query")
+}
+
+model SearchAnalytics {
+  id            String    @id @default(cuid())
+  searchQueryId String    @map("search_query_id")
+  query         String    @map("query")
+  language      String?   @map("language")
+  resultsCount  Int       @default(0) @map("results_count")
+  searchTime    Int?      @map("search_time") // Search time in milliseconds
+  userId        String?   @map("user_id")
+  ipAddress     String?   @map("ip_address")
+  userAgent     String?   @map("user_agent")
+  clickedResult String?   @map("clicked_result") // ID of clicked result
+  clickedAt     DateTime? @map("clicked_at")
+  createdAt     DateTime  @default(now()) @map("created_at")
+
+  // Relations
+  searchQuery SearchQuery @relation(fields: [searchQueryId], references: [id], onDelete: Cascade)
+
+  @@index([query])
+  @@index([createdAt])
+  @@index([language])
+  @@map("search_analytics")
+}
+
+
+
+
+// Popular Search Terms
+model PopularSearch {
+  id           String   @id @default(cuid())
+  query        String   @unique @map("query")
+  language     String?  @map("language")
+  searchCount  Int      @default(1) @map("search_count")
+  lastSearched DateTime @default(now()) @map("last_searched")
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @updatedAt @map("updated_at")
+
+  @@index([searchCount])
+  @@index([lastSearched])
+  @@index([language])
+  @@map("popular_search")
+}
+
+// Search Suggestions
+model SearchSuggestion {
+  id         String   @id @default(cuid())
+  suggestion String   @map("suggestion")
+  language   String?  @map("language")
+  type       String?  @map("type") // 'query', 'entity', 'tag'
+  entityId   String?  @map("entity_id") // If it's an entity suggestion
+  popularity Int      @default(1) @map("popularity")
+  isActive   Boolean  @default(true) @map("is_active")
+  createdAt  DateTime @default(now()) @map("created_at")
+  updatedAt  DateTime @updatedAt @map("updated_at")
+
+  @@unique([suggestion, language])
+  @@index([suggestion])
+  @@index([language])
+  @@index([type])
+  @@index([popularity])
+  @@map("search_suggestion")
+}
+
+// Search Performance Metrics
+model SearchMetrics {
+  id            String   @id @default(cuid())
+  date          DateTime @default(now()) @map("date")
+  totalSearches Int      @default(0) @map("total_searches")
+  avgSearchTime Float?   @map("avg_search_time") // Average search time in ms
+  totalResults  Int      @default(0) @map("total_results")
+  avgResults    Float?   @map("avg_results") // Average results per search
+  language      String?  @map("language")
+  createdAt     DateTime @default(now()) @map("created_at")
+
+  @@unique([date, language])
+  @@index([date])
+  @@index([language])
+  @@map("search_metrics")
+}

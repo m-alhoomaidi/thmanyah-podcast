@@ -1,6 +1,6 @@
 import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
-import { PrismaModule } from '@providers/prisma/prisma.module';
+import { PrismaModule } from '@thmanya/backend-core';
 import { SearchService } from './search.service';
 import { SearchController } from './search.controller';
 import { PrismaSearchRepository } from './repositories/search.repository';

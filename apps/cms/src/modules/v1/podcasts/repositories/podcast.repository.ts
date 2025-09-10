@@ -1,6 +1,11 @@
 import { Injectable } from '@nestjs/common';
-import { PrismaService } from '@providers/prisma/prisma.service';
-import { PodcastRepository, PodcastEntity, CreatePodcastData, UpdatePodcastData } from './podcast.repository.interface';
+import { PrismaService } from '@thmanya/backend-core';
+import {
+  PodcastRepository,
+  PodcastEntity,
+  CreatePodcastData,
+  UpdatePodcastData,
+} from './podcast.repository.interface';
 import {
   buildWhereClause,
   buildIncludeClause,
@@ -54,6 +59,30 @@ export class PrismaPodcastRepository implements PodcastRepository {
             publishAt: true,
             durationSec: true,
           },
+        },
+        _count: {
+          select: {
+            episodes: true,
+            seasons: true,
+          },
+        },
+      },
+    });
+  }
+
+  async findByIds(ids: string[]): Promise<PodcastEntity[]> {
+    if (!ids || ids.length === 0) {
+      return [];
+    }
+
+    return this.prisma.podcast.findMany({
+      where: {
+        id: { in: ids },
+        deletedAt: null, // Only get non-deleted podcasts
+      },
+      include: {
+        seasons: {
+          orderBy: { number: 'asc' },
         },
         _count: {
           select: {

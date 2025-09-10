@@ -23,7 +23,6 @@ import { EpisodesService } from './episodes.service';
 import {
   CreateEpisodeDto,
   UpdateEpisodeDto,
-  CreatePersonDto,
   CreateTagDto,
   EpisodeResponseDto,
   PublishStatus,
@@ -115,6 +114,25 @@ export class EpisodesController {
     return this.episodesService.findBySlug(slug);
   }
 
+  @Post('batch')
+  @ApiOperation({ summary: 'Get multiple episodes by IDs' })
+  @ApiResponse({
+    status: 200,
+    description: 'Episodes retrieved successfully',
+    schema: {
+      type: 'object',
+      properties: {
+        episodes: {
+          type: 'array',
+          items: { $ref: '#/components/schemas/EpisodeResponseDto' },
+        },
+      },
+    },
+  })
+  getBatch(@Body() body: { ids: string[] }) {
+    return this.episodesService.getBatch(body.ids);
+  }
+
   @Patch(':id')
   @ApiOperation({ summary: 'Update episode' })
   @ApiParam({ name: 'id', description: 'Episode ID' })
@@ -138,55 +156,7 @@ export class EpisodesController {
   }
 }
 
-@ApiTags('People')
-@Controller('people')
-@UseGuards(JwtAuthGuard)
-@ApiBearerAuth('bearer')
-export class PeopleController {
-  constructor(private readonly episodesService: EpisodesService) {}
 
-  @Post()
-  @ApiOperation({ summary: 'Create new person' })
-  @ApiResponse({ status: 201, description: 'Person created successfully' })
-  createPerson(@Body() createPersonDto: CreatePersonDto) {
-    return this.episodesService.createPerson(createPersonDto);
-  }
-
-  @Get()
-  @ApiOperation({ summary: 'Get all people with pagination' })
-  @ApiQuery({ name: 'page', required: false, type: Number, example: 1 })
-  @ApiQuery({ name: 'limit', required: false, type: Number, example: 10 })
-  @ApiQuery({ name: 'search', required: false, type: String, example: 'أحمد' })
-  @ApiResponse({ status: 200, description: 'People retrieved successfully' })
-  findAllPeople(
-    @Query('page', new DefaultValuePipe(1), ParseIntPipe) page: number,
-    @Query('limit', new DefaultValuePipe(10), ParseIntPipe) limit: number,
-    @Query('search') search?: string,
-  ) {
-    return this.episodesService.findAllPeople(page, limit, search);
-  }
-
-  @Patch(':id')
-  @ApiOperation({ summary: 'Update person' })
-  @ApiParam({ name: 'id', description: 'Person ID' })
-  @ApiResponse({ status: 200, description: 'Person updated successfully' })
-  @ApiResponse({ status: 404, description: 'Person not found' })
-  updatePerson(
-    @Param('id') id: string,
-    @Body() updatePersonDto: Partial<CreatePersonDto>,
-  ) {
-    return this.episodesService.updatePerson(id, updatePersonDto);
-  }
-
-  @Delete(':id')
-  @ApiOperation({ summary: 'Delete person' })
-  @ApiParam({ name: 'id', description: 'Person ID' })
-  @ApiResponse({ status: 200, description: 'Person deleted successfully' })
-  @ApiResponse({ status: 404, description: 'Person not found' })
-  deletePerson(@Param('id') id: string) {
-    return this.episodesService.deletePerson(id);
-  }
-}
 
 @ApiTags('Tags')
 @Controller('tags')

@@ -1,5 +1,5 @@
 import { Injectable, Logger } from '@nestjs/common';
-import { PrismaService } from '@providers/prisma/prisma.service';
+import { PrismaService } from '@thmanya/backend-core';
 import {
   SearchRepository,
   SearchIndexRecord,

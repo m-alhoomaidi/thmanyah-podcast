@@ -1,6 +1,6 @@
 import { Injectable, UnauthorizedException, ConflictException } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
-import { PrismaService } from '../../../providers/prisma/prisma.service';
+import { PrismaService } from '@thmanya/backend-core';
 import * as bcrypt from 'bcryptjs';
 import { LoginDto, CreateAdminDto } from './dto/login.dto';
 
