@@ -1,5 +1,5 @@
 import { Module } from '@nestjs/common';
-import { ConfigModule } from '@nestjs/config';
+import { ConfigModule, ConfigService } from '@nestjs/config';
 import { CmsClient } from '@thmanya/backend-core';
 import { CmsService } from './cms.service';
 import cmsConfig from '../../configs/cms.config';
@@ -14,8 +14,8 @@ import cmsConfig from '../../configs/cms.config';
     },
     {
       provide: 'CMS_CONFIG',
-      useFactory: (configService) => configService.get('cms'),
-      inject: ['ConfigService'],
+      useFactory: (configService: ConfigService) => configService.get('cms'),
+      inject: [ConfigService],
     },
     CmsService,
   ],

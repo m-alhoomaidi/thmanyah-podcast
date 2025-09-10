@@ -27,7 +27,7 @@ async function bootstrap() {
     .setTitle('Thmanya Discovery API')
     .setDescription('Public API for discovering and searching podcast episodes')
     .setVersion('1.0.0')
-    .addTag('Discovery', 'Episode and podcast discovery endpoints')
+    .addTag('Search', 'Episode and podcast search endpoints')
     .addServer('http://localhost:3001', 'Development server')
     .build();
 

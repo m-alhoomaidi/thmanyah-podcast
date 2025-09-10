@@ -36,7 +36,7 @@ export class SearchRepository {
         FROM search_index si
         WHERE
           si.deleted_at IS NULL
-          AND (si.status IS NULL OR si.status = 'PUBLISHED')
+          AND (si.status IS NULL OR si.status = 'published')
           AND (si.publish_at IS NULL OR si.publish_at <= NOW())
           AND si.search_vec @@ (SELECT query FROM q)
       ),
