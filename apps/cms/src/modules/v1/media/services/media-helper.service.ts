@@ -3,22 +3,34 @@ import { MediaSourceType } from '../dto/media.dto';
 
 @Injectable()
 export class MediaHelperService {
-  
   /**
    * Validates that the episode data is consistent based on media source type
    */
-  validateEpisodeMedia(episodeData: any): { isValid: boolean; errors: string[] } {
+  validateEpisodeMedia(episodeData: any): {
+    isValid: boolean;
+    errors: string[];
+  } {
     const errors: string[] = [];
     const { mediaSourceType } = episodeData;
 
     switch (mediaSourceType) {
       case MediaSourceType.INTERNAL:
         // For internal media, we need at least one MinIO key
-        if (!episodeData.thumbKey && !episodeData.mediaKey && !episodeData.captionsKey) {
-          errors.push('Internal media episodes must have at least one MinIO key (thumbKey, mediaKey, or captionsKey)');
+        if (
+          !episodeData.thumbKey &&
+          !episodeData.mediaKey &&
+          !episodeData.captionsKey
+        ) {
+          errors.push(
+            'Internal media episodes must have at least one MinIO key (thumbKey, mediaKey, or captionsKey)',
+          );
         }
         // External URLs should not be provided for internal media
-        if (episodeData.externalUrl || episodeData.thumbnailUrl || episodeData.captionsUrl) {
+        if (
+          episodeData.externalUrl ||
+          episodeData.thumbnailUrl ||
+          episodeData.captionsUrl
+        ) {
           errors.push('Internal media episodes should not have external URLs');
         }
         break;
@@ -62,7 +74,10 @@ export class MediaHelperService {
   /**
    * Extracts metadata from external URLs
    */
-  async extractExternalMetadata(url: string, sourceType: MediaSourceType): Promise<any> {
+  async extractExternalMetadata(
+    url: string,
+    sourceType: MediaSourceType,
+  ): Promise<any> {
     try {
       switch (sourceType) {
         case MediaSourceType.YOUTUBE:
@@ -108,7 +123,9 @@ export class MediaHelperService {
   getCaptionsUrl(episode: any, baseMinioUrl: string = ''): string {
     switch (episode.mediaSourceType) {
       case MediaSourceType.INTERNAL:
-        return episode.captionsKey ? `${baseMinioUrl}/${episode.captionsKey}` : '';
+        return episode.captionsKey
+          ? `${baseMinioUrl}/${episode.captionsKey}`
+          : '';
       default:
         return episode.captionsUrl || '';
     }
@@ -116,7 +133,8 @@ export class MediaHelperService {
 
   // URL Validation Methods
   private isValidYouTubeUrl(url: string): boolean {
-    const youtubeRegex = /^(https?:\/\/)?(www\.)?(youtube\.com\/(watch\?v=|embed\/)|youtu\.be\/)[\w-]+/;
+    const youtubeRegex =
+      /^(https?:\/\/)?(www\.)?(youtube\.com\/(watch\?v=|embed\/)|youtu\.be\/)[\w-]+/;
     return youtubeRegex.test(url);
   }
 
@@ -129,7 +147,7 @@ export class MediaHelperService {
   private async extractYouTubeMetadata(url: string): Promise<any> {
     // In a real implementation, you would use YouTube Data API
     const videoId = this.extractYouTubeVideoId(url);
-    
+
     return {
       videoId,
       platform: 'youtube',
@@ -144,7 +162,7 @@ export class MediaHelperService {
   private async extractSpotifyMetadata(url: string): Promise<any> {
     // In a real implementation, you would use Spotify Web API
     const episodeId = this.extractSpotifyEpisodeId(url);
-    
+
     return {
       episodeId,
       platform: 'spotify',
@@ -154,7 +172,9 @@ export class MediaHelperService {
   }
 
   private extractYouTubeVideoId(url: string): string | null {
-    const match = url.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/embed\/)([^&\n?#]+)/);
+    const match = url.match(
+      /(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/embed\/)([^&\n?#]+)/,
+    );
     return match ? match[1] : null;
   }
 
@@ -177,8 +197,9 @@ export class MediaHelperService {
     }
 
     const extractedAt = new Date(episode.platformMetadata.extractedAt);
-    const daysSinceExtraction = (Date.now() - extractedAt.getTime()) / (1000 * 60 * 60 * 24);
-    
+    const daysSinceExtraction =
+      (Date.now() - extractedAt.getTime()) / (1000 * 60 * 60 * 24);
+
     // Refresh if older than 7 days
     return daysSinceExtraction > 7;
   }

@@ -1,5 +1,13 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { IsString, IsNotEmpty, IsOptional, IsEnum, IsNumber, Min, Max } from 'class-validator';
+import {
+  IsString,
+  IsNotEmpty,
+  IsOptional,
+  IsEnum,
+  IsNumber,
+  Min,
+  Max,
+} from 'class-validator';
 import { Transform } from 'class-transformer';
 
 export enum MediaType {
@@ -30,7 +38,12 @@ export class PresignUrlDto {
   @IsEnum(MediaType)
   mediaType?: MediaType;
 
-  @ApiPropertyOptional({ example: 3600, description: 'URL expiration in seconds', minimum: 60, maximum: 86400 })
+  @ApiPropertyOptional({
+    example: 3600,
+    description: 'URL expiration in seconds',
+    minimum: 60,
+    maximum: 86400,
+  })
   @IsOptional()
   @IsNumber()
   @Min(60)
@@ -39,7 +52,10 @@ export class PresignUrlDto {
 }
 
 export class BulkDeleteDto {
-  @ApiProperty({ example: ['file1.jpg', 'file2.mp3'], description: 'Array of object keys to delete' })
+  @ApiProperty({
+    example: ['file1.jpg', 'file2.mp3'],
+    description: 'Array of object keys to delete',
+  })
   @IsString({ each: true })
   @IsNotEmpty({ each: true })
   keys: string[];
@@ -52,7 +68,10 @@ export class FileUploadDto {
   @Transform(({ value }) => value || MediaType.DOCUMENT)
   mediaType?: MediaType;
 
-  @ApiPropertyOptional({ example: 'episodes/audio/', description: 'Storage path prefix' })
+  @ApiPropertyOptional({
+    example: 'episodes/audio/',
+    description: 'Storage path prefix',
+  })
   @IsOptional()
   @IsString()
   folder?: string;
@@ -62,7 +81,9 @@ export class MediaUploadResponseDto {
   @ApiProperty({ example: 'episodes/audio/episode-123.mp3' })
   key: string;
 
-  @ApiProperty({ example: 'https://minio.example.com/bucket/episodes/audio/episode-123.mp3' })
+  @ApiProperty({
+    example: 'https://minio.example.com/bucket/episodes/audio/episode-123.mp3',
+  })
   url: string;
 
   @ApiProperty({ example: 'episode-123.mp3' })

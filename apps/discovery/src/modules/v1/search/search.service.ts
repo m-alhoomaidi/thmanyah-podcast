@@ -1,8 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import {
-  SearchService as BackendSearchService,
-  
-} from '@thmanya/backend-core';
+import { SearchService as BackendSearchService } from '@thmanya/backend-core';
 @Injectable()
 export class SearchService {
   constructor(private backendSearchService: BackendSearchService) {}

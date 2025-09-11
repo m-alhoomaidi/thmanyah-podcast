@@ -1,0 +1,86 @@
+name: CI Pipeline
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  test:
+    name: Unit Tests
+    runs-on: ubuntu-latest
+
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+
+    - name: Setup Node.js 20
+      uses: actions/setup-node@v4
+      with:
+        node-version: '20'
+
+    - name: Setup pnpm
+      uses: pnpm/action-setup@v2
+      with:
+        version: latest
+
+    - name: Install yarn globally
+      run: npm install -g yarn
+
+    - name: Build backend-core
+      run: |
+        cd libs/backend-core
+        yarn install --frozen-lockfile
+        yarn build
+
+    - name: Test CMS Service
+      run: |
+        cd apps/cms
+        pnpm install --no-frozen-lockfile
+        pnpm test -- app.service.spec.ts --passWithNoTests
+
+    - name: Test Discovery Service
+      run: |
+        cd apps/discovery
+        pnpm install --no-frozen-lockfile
+        pnpm test -- app.service.spec.ts --passWithNoTests
+
+  # lint:
+  #   name: Code Quality
+  #   runs-on: ubuntu-latest
+
+  #   steps:
+  #   - name: Checkout code
+  #     uses: actions/checkout@v4
+
+  #   - name: Setup Node.js 20
+  #     uses: actions/setup-node@v4
+  #     with:
+  #       node-version: '20'
+
+  #   - name: Setup pnpm
+  #     uses: pnpm/action-setup@v2
+  #     with:
+  #       version: latest
+
+  #   - name: Install yarn globally
+  #     run: npm install -g yarn
+
+  #   - name: Build backend-core
+  #     run: |
+  #       cd libs/backend-core
+  #       yarn install --frozen-lockfile
+  #       yarn build
+
+  #   - name: Lint CMS
+  #     run: |
+  #       cd apps/cms
+  #       pnpm install --no-frozen-lockfile
+  #       pnpm run lint
+
+  #   - name: Lint Discovery
+  #     run: |
+  #       cd apps/discovery
+  #       pnpm install --no-frozen-lockfile
+  #       pnpm run lint

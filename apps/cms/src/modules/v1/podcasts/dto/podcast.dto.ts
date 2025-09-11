@@ -56,8 +56,6 @@ export class CreatePodcastDto {
   @Type(() => OptionalMultilingualContentDto)
   description?: OptionalMultilingualContentDto;
 
-  
-
   @ApiPropertyOptional({ example: 'Technology' })
   @IsOptional()
   @IsString()
@@ -107,8 +105,6 @@ export class UpdatePodcastDto {
   @ValidateNested()
   @Type(() => OptionalMultilingualContentDto)
   description?: OptionalMultilingualContentDto;
-
-  
 
   @ApiPropertyOptional({ example: 'Society' })
   @IsOptional()
@@ -349,4 +345,3 @@ export class PaginatedSeasonResponseDto {
   })
   pagination: PaginationDto;
 }
-

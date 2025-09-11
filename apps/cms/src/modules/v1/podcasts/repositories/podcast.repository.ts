@@ -264,10 +264,41 @@ export class PrismaPodcastRepository implements PodcastRepository {
     });
   }
 
+  async findMany(options: {
+    where?: any;
+    skip?: number;
+    take?: number;
+    orderBy?: any;
+  }): Promise<PodcastEntity[]> {
+    return this.prisma.podcast.findMany({
+      where: buildWhereClause(options.where, false),
+      skip: options.skip,
+      take: options.take,
+      orderBy: options.orderBy,
+      include: this.getDefaultInclude(),
+    });
+  }
+
+  async getSeasons?(podcastId: string): Promise<any[]> {
+    return this.prisma.season.findMany({
+      where: { podcastId },
+      orderBy: { number: 'asc' },
+    });
+  }
+
+  async createSeason?(podcastId: string, data: any): Promise<any> {
+    return this.prisma.season.create({
+      data: {
+        ...data,
+        podcastId,
+      },
+    });
+  }
+
   private getDefaultInclude() {
     return {
       seasons: {
-        orderBy: { number: 'asc' },
+        orderBy: { number: 'asc' as const },
       },
       _count: {
         select: {

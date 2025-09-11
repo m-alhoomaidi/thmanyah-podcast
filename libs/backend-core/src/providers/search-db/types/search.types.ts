@@ -38,6 +38,12 @@ export interface SearchResponse {
   total: number;
 }
 
+export interface SearchParams {
+  q: string;
+  page: number;
+  limit: number;
+}
+
 export interface SearchRepository {
   // Index operations
   insertSearchRecord(

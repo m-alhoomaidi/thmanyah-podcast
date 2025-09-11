@@ -62,7 +62,10 @@ export class CreatePersonDto {
 
 // Person Response DTO
 export class PersonResponseDto {
-  @ApiProperty({ example: 'person-id-123', description: 'Unique identifier for the person' })
+  @ApiProperty({
+    example: 'person-id-123',
+    description: 'Unique identifier for the person',
+  })
   id: string;
 
   @ApiProperty({
@@ -80,18 +83,27 @@ export class PersonResponseDto {
   })
   bio?: string;
 
-  @ApiPropertyOptional({ example: 'people/avatars/ahmed-avatar.jpg', description: 'URL to person avatar image' })
+  @ApiPropertyOptional({
+    example: 'people/avatars/ahmed-avatar.jpg',
+    description: 'URL to person avatar image',
+  })
   avatarUrl?: string;
 
-  @ApiProperty({ example: '2024-01-15T10:00:00Z', description: 'When the person was created' })
+  @ApiProperty({
+    example: '2024-01-15T10:00:00Z',
+    description: 'When the person was created',
+  })
   createdAt: Date;
 
-  @ApiProperty({ example: '2024-01-15T10:00:00Z', description: 'When the person was last updated' })
+  @ApiProperty({
+    example: '2024-01-15T10:00:00Z',
+    description: 'When the person was last updated',
+  })
   updatedAt: Date;
 
-  @ApiPropertyOptional({ 
+  @ApiPropertyOptional({
     example: 15,
-    description: 'Number of episodes this person has appeared in'
+    description: 'Number of episodes this person has appeared in',
   })
   episodeCount?: number;
 }

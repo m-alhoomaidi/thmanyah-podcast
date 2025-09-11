@@ -2,7 +2,7 @@ import { Module } from '@nestjs/common';
 import { EpisodesService } from './episodes.service';
 import { EpisodesController, TagsController } from './episodes.controller';
 import { MediaHelperService } from '@v1/media/services/media-helper.service';
-import { PrismaModule } from '@thmanya/backend-core';
+import { PrismaModule, CacheModule } from '@thmanya/backend-core';
 import { MediaModule } from '@v1/media/media.module';
 import { SearchModule } from '@v1/search/search.module';
 import { AuthModule } from '@v1/auth/auth.module';
@@ -11,7 +11,7 @@ import { PrismaTagRepository } from '@v1/tags/repositories/tag.repository';
 import { REPOSITORY_TOKENS } from '@common/constants/repository-tokens';
 
 @Module({
-  imports: [MediaModule, PrismaModule, SearchModule, AuthModule],
+  imports: [MediaModule, PrismaModule, CacheModule, SearchModule, AuthModule],
   controllers: [EpisodesController, TagsController],
   providers: [
     EpisodesService,

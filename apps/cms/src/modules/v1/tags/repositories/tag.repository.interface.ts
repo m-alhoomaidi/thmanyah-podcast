@@ -2,7 +2,7 @@ import { BaseRepository } from '@thmanya/backend-core';
 
 export interface TagEntity {
   id: string;
-  name: any; 
+  name: any;
   createdAt: Date;
   updatedAt: Date;
   episodes?: any[];

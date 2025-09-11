@@ -1,5 +1,15 @@
-import { Injectable, NotFoundException, ConflictException, BadRequestException, Inject } from '@nestjs/common';
-import { LoggerProvider, PrismaService } from '@thmanya/backend-core';
+import {
+  Injectable,
+  NotFoundException,
+  ConflictException,
+  BadRequestException,
+  Inject,
+} from '@nestjs/common';
+import {
+  LoggerProvider,
+  PrismaService,
+  CacheService,
+} from '@thmanya/backend-core';
 import {
   CreateEpisodeDto,
   UpdateEpisodeDto,
@@ -15,6 +25,17 @@ import { REPOSITORY_TOKENS } from '@common/constants/repository-tokens';
 
 @Injectable()
 export class EpisodesService {
+  private readonly CACHE_TTL = 60; // 1 minute - episodes change frequently
+  private readonly CACHE_KEYS = {
+    EPISODE_DETAIL: (id: string) => `episode:detail:${id}`,
+    EPISODE_SLUG: (slug: string) => `episode:slug:${slug}`,
+    EPISODE_PODCAST: (podcastId: string) => `episode:podcast:${podcastId}`,
+    EPISODE_SEASON: (seasonId: string) => `episode:season:${seasonId}`,
+    EPISODE_LIST: (page: number, limit: number) =>
+      `episode:list:${page}:${limit}`,
+    EPISODE_IDS: (ids: string[]) => `episode:ids:${ids.sort().join(',')}`,
+  };
+
   constructor(
     @Inject(REPOSITORY_TOKENS.EPISODE_REPOSITORY)
     private episodeRepository: EpisodeRepository,
@@ -23,7 +44,7 @@ export class EpisodesService {
     private mediaHelper: MediaHelperService,
     private prisma: PrismaService, // Keep for complex operations until we fully refactor
     private searchService: SearchService,
-
+    private cacheService: CacheService,
     private readonly logger: LoggerProvider,
   ) {}
 
@@ -91,6 +112,9 @@ export class EpisodesService {
       }
     }
 
+    // Invalidate related caches
+    await this.invalidateEpisodeCaches(episode.podcastId, episode.seasonId);
+
     //TODO enhance this once convert the status to published
     try {
       await this.searchService.indexEpisode(episode.id);
@@ -136,7 +160,15 @@ export class EpisodesService {
   }
 
   async findOne(id: string) {
-    const episode = await this.episodeRepository.findById(id);
+    const cacheKey = this.CACHE_KEYS.EPISODE_DETAIL(id);
+
+    const episode = await this.cacheService.getOrSet(
+      cacheKey,
+      async () => {
+        return this.episodeRepository.findById(id);
+      },
+      this.CACHE_TTL,
+    );
 
     if (!episode) {
       throw new NotFoundException('Episode not found');
@@ -146,7 +178,15 @@ export class EpisodesService {
   }
 
   async findBySlug(slug: string) {
-    const episode = await this.episodeRepository.findBySlug(slug);
+    const cacheKey = this.CACHE_KEYS.EPISODE_SLUG(slug);
+
+    const episode = await this.cacheService.getOrSet(
+      cacheKey,
+      async () => {
+        return this.episodeRepository.findBySlug(slug);
+      },
+      this.CACHE_TTL,
+    );
 
     if (!episode) {
       throw new NotFoundException('Episode not found');
@@ -211,6 +251,9 @@ export class EpisodesService {
       }
     }
 
+    // Invalidate related caches
+    await this.invalidateEpisodeCaches(episode.id, episode.seasonId);
+
     // Re-index in search (always reindex on update to handle status changes)
     try {
       await this.searchService.indexEpisode(id);
@@ -230,6 +273,9 @@ export class EpisodesService {
     }
 
     await this.episodeRepository.delete(id);
+
+    // Invalidate related caches
+    await this.invalidateEpisodeCaches(episode.podcastId, episode.seasonId);
 
     // Remove from search index
     try {
@@ -306,5 +352,24 @@ export class EpisodesService {
     await this.tagRepository.delete(id);
 
     return { message: 'Tag deleted successfully' };
+  }
+
+  private async invalidateEpisodeCaches(
+    podcastId?: string | null,
+    seasonId?: string | null,
+  ): Promise<void> {
+    const patterns = ['episode:list:*'];
+
+    if (podcastId) {
+      patterns.push(`episode:podcast:${podcastId}`);
+    }
+
+    if (seasonId) {
+      patterns.push(`episode:season:${seasonId}`);
+    }
+
+    await Promise.all(
+      patterns.map((pattern) => this.cacheService.invalidatePattern(pattern)),
+    );
   }
 }

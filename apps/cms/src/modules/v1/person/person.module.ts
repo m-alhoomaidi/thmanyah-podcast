@@ -4,9 +4,10 @@ import { REPOSITORY_TOKENS } from '@/common/constants/repository-tokens';
 import { PersonController } from './person.controller';
 import { PersonService } from './person.service';
 import { AuthModule } from '../auth/auth.module';
+import { CacheModule } from '@thmanya/backend-core';
 
 @Module({
-  imports: [AuthModule],
+  imports: [AuthModule, CacheModule],
   controllers: [PersonController],
   providers: [
     PersonService,
