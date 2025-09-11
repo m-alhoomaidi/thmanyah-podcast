@@ -1,11 +1,11 @@
 import { Injectable } from '@nestjs/common';
-import { PrismaService } from '@providers/prisma/prisma.service';
-import { 
-  EpisodeRepository, 
-  EpisodeEntity, 
-  CreateEpisodeData, 
-  UpdateEpisodeData, 
-  EpisodeSearchOptions 
+import { PrismaService } from '@thmanya/backend-core';
+import {
+  EpisodeRepository,
+  EpisodeEntity,
+  CreateEpisodeData,
+  UpdateEpisodeData,
+  EpisodeSearchOptions,
 } from './episode.repository.interface';
 import {
   buildWhereClause,
@@ -43,6 +43,20 @@ export class PrismaEpisodeRepository implements EpisodeRepository {
   ): Promise<EpisodeEntity | null> {
     return this.prisma.episode.findFirst({
       where: buildWhereClause({ id }, includeDeleted),
+      include: this.getDefaultInclude(),
+    });
+  }
+
+  async findByIds(ids: string[]): Promise<EpisodeEntity[]> {
+    if (!ids || ids.length === 0) {
+      return [];
+    }
+
+    return this.prisma.episode.findMany({
+      where: {
+        id: { in: ids },
+        deletedAt: null, // Only get non-deleted episodes
+      },
       include: this.getDefaultInclude(),
     });
   }
@@ -304,7 +318,6 @@ export class PrismaEpisodeRepository implements EpisodeRepository {
           slug: true,
           category: true,
           language: true,
-          coverKey: true,
         },
       },
       season: {
@@ -320,7 +333,7 @@ export class PrismaEpisodeRepository implements EpisodeRepository {
               id: true,
               name: true,
               role: true,
-              avatarKey: true,
+              avatarUrl: true,
             },
           },
         },

@@ -56,10 +56,7 @@ export class CreatePodcastDto {
   @Type(() => OptionalMultilingualContentDto)
   description?: OptionalMultilingualContentDto;
 
-  @ApiPropertyOptional({ example: 'podcasts/covers/thmanya-cover.jpg' })
-  @IsOptional()
-  @IsString()
-  coverKey?: string;
+  
 
   @ApiPropertyOptional({ example: 'Technology' })
   @IsOptional()
@@ -111,10 +108,7 @@ export class UpdatePodcastDto {
   @Type(() => OptionalMultilingualContentDto)
   description?: OptionalMultilingualContentDto;
 
-  @ApiPropertyOptional({ example: 'podcasts/covers/thmanya-cover-updated.jpg' })
-  @IsOptional()
-  @IsString()
-  coverKey?: string;
+  
 
   @ApiPropertyOptional({ example: 'Society' })
   @IsOptional()
@@ -160,8 +154,7 @@ export class PodcastResponseDto {
   })
   description?: object;
 
-  @ApiPropertyOptional()
-  coverKey?: string;
+ 
 
   @ApiPropertyOptional()
   category?: string;

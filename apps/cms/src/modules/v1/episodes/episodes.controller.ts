@@ -18,21 +18,22 @@ import {
   ApiBearerAuth,
   ApiQuery,
   ApiParam,
+  ApiExcludeEndpoint,
 } from '@nestjs/swagger';
 import { EpisodesService } from './episodes.service';
 import {
   CreateEpisodeDto,
   UpdateEpisodeDto,
-  CreatePersonDto,
   CreateTagDto,
   EpisodeResponseDto,
   PublishStatus,
 } from './dto/episode.dto';
-import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
+import { ConditionalAuthGuard } from '../auth/guards/conditional-auth.guard';
+import { Internal } from '../auth/decorators/internal.decorator';
 
 @ApiTags('Episodes')
-@Controller('episodes')
-@UseGuards(JwtAuthGuard)
+@Controller('v1/episodes')
+@UseGuards(ConditionalAuthGuard)
 @ApiBearerAuth('bearer')
 export class EpisodesController {
   constructor(private readonly episodesService: EpisodesService) {}
@@ -102,6 +103,21 @@ export class EpisodesController {
     return this.episodesService.findOne(id);
   }
 
+  @Get('internal-api/:id')
+  @Internal()
+  @ApiExcludeEndpoint()
+  @ApiOperation({ summary: 'Get episode by ID' })
+  @ApiParam({ name: 'id', description: 'Episode ID' })
+  @ApiResponse({
+    status: 200,
+    description: 'Episode found',
+    type: EpisodeResponseDto,
+  })
+  @ApiResponse({ status: 404, description: 'Episode not found' })
+  findOneForInternal(@Param('id') id: string) {
+    return this.episodesService.findOne(id);
+  }
+
   @Get('slug/:slug')
   @ApiOperation({ summary: 'Get episode by slug' })
   @ApiParam({ name: 'slug', description: 'Episode slug' })
@@ -113,6 +129,27 @@ export class EpisodesController {
   @ApiResponse({ status: 404, description: 'Episode not found' })
   findBySlug(@Param('slug') slug: string) {
     return this.episodesService.findBySlug(slug);
+  }
+
+  @Post('internal-api/batch')
+  @Internal()
+  @ApiExcludeEndpoint()
+  @ApiOperation({ summary: 'Get multiple episodes by IDs' })
+  @ApiResponse({
+    status: 200,
+    description: 'Episodes retrieved successfully',
+    schema: {
+      type: 'object',
+      properties: {
+        episodes: {
+          type: 'array',
+          items: { $ref: '#/components/schemas/EpisodeResponseDto' },
+        },
+      },
+    },
+  })
+  getBatch(@Body() body: { ids: string[] }) {
+    return this.episodesService.getBatch(body.ids);
   }
 
   @Patch(':id')
@@ -138,59 +175,9 @@ export class EpisodesController {
   }
 }
 
-@ApiTags('People')
-@Controller('people')
-@UseGuards(JwtAuthGuard)
-@ApiBearerAuth('bearer')
-export class PeopleController {
-  constructor(private readonly episodesService: EpisodesService) {}
-
-  @Post()
-  @ApiOperation({ summary: 'Create new person' })
-  @ApiResponse({ status: 201, description: 'Person created successfully' })
-  createPerson(@Body() createPersonDto: CreatePersonDto) {
-    return this.episodesService.createPerson(createPersonDto);
-  }
-
-  @Get()
-  @ApiOperation({ summary: 'Get all people with pagination' })
-  @ApiQuery({ name: 'page', required: false, type: Number, example: 1 })
-  @ApiQuery({ name: 'limit', required: false, type: Number, example: 10 })
-  @ApiQuery({ name: 'search', required: false, type: String, example: 'أحمد' })
-  @ApiResponse({ status: 200, description: 'People retrieved successfully' })
-  findAllPeople(
-    @Query('page', new DefaultValuePipe(1), ParseIntPipe) page: number,
-    @Query('limit', new DefaultValuePipe(10), ParseIntPipe) limit: number,
-    @Query('search') search?: string,
-  ) {
-    return this.episodesService.findAllPeople(page, limit, search);
-  }
-
-  @Patch(':id')
-  @ApiOperation({ summary: 'Update person' })
-  @ApiParam({ name: 'id', description: 'Person ID' })
-  @ApiResponse({ status: 200, description: 'Person updated successfully' })
-  @ApiResponse({ status: 404, description: 'Person not found' })
-  updatePerson(
-    @Param('id') id: string,
-    @Body() updatePersonDto: Partial<CreatePersonDto>,
-  ) {
-    return this.episodesService.updatePerson(id, updatePersonDto);
-  }
-
-  @Delete(':id')
-  @ApiOperation({ summary: 'Delete person' })
-  @ApiParam({ name: 'id', description: 'Person ID' })
-  @ApiResponse({ status: 200, description: 'Person deleted successfully' })
-  @ApiResponse({ status: 404, description: 'Person not found' })
-  deletePerson(@Param('id') id: string) {
-    return this.episodesService.deletePerson(id);
-  }
-}
-
 @ApiTags('Tags')
 @Controller('tags')
-@UseGuards(JwtAuthGuard)
+@UseGuards(ConditionalAuthGuard)
 @ApiBearerAuth('bearer')
 export class TagsController {
   constructor(private readonly episodesService: EpisodesService) {}

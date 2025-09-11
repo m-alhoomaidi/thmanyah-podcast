@@ -19,14 +19,12 @@
     "test:debug": "node --inspect-brk -r tsconfig-paths/register -r ts-node/register node_modules/.bin/jest --runInBand",
     "test:e2e": "jest --config ./test/jest-e2e.json",
     "db:seed": "node scripts/seed.js",
+    "search:setup": "node scripts/setup-search-simple.js",
     "docs:dev": "zudoku dev",
     "docs:build": "zudoku build",
     "docs:serve": "zudoku serve"
   },
   "dependencies": {
-    "@anatine/zod-nestjs": "^2.0.12",
-    "@anatine/zod-openapi": "^2.2.8",
-    "@thmanya/backend-core": "file:../../libs/backend-core",
     "@nestjs/common": "^11.0.1",
     "@nestjs/config": "^4.0.2",
     "@nestjs/core": "^11.0.1",
@@ -34,27 +32,17 @@
     "@nestjs/passport": "^10.0.3",
     "@nestjs/platform-express": "^11.0.1",
     "@nestjs/swagger": "^11.2.0",
-    "@prisma/client": "^5.21.1",
-    "@types/react": "^19.1.12",
-    "@types/react-dom": "^19.1.9",
-    "axios": "^1.6.0",
+    "@prisma/client": "^5.19.1",
+    "@thmanya/backend-core": "file:../../libs/backend-core",
     "bcryptjs": "^2.4.3",
     "class-transformer": "^0.5.1",
     "class-validator": "^0.14.2",
-    "minio": "^8.0.5",
-    "multer": "^1.4.5-lts.1",
-    "nestjs-zod": "^5.0.1",
-    "openapi3-ts": "^4.5.0",
     "passport": "^0.7.0",
     "passport-jwt": "^4.0.1",
     "passport-local": "^1.0.0",
-    "react": "^19.1.1",
-    "react-dom": "^19.1.1",
     "reflect-metadata": "^0.2.2",
     "rxjs": "^7.8.1",
-    "swagger-ui-express": "^5.0.1",
-    "zod": "^4.1.5",
-    "zudoku": "^0.61.2"
+    "swagger-ui-express": "^5.0.1"
   },
   "devDependencies": {
     "@eslint/eslintrc": "^3.2.0",
@@ -78,7 +66,7 @@
     "globals": "^16.0.0",
     "jest": "^29.7.0",
     "prettier": "^3.4.2",
-    "prisma": "^5.21.1",
+    "prisma": "^5.19.1",
     "source-map-support": "^0.5.21",
     "supertest": "^7.0.0",
     "ts-jest": "^29.2.5",
@@ -105,5 +93,5 @@
     "coverageDirectory": "../coverage",
     "testEnvironment": "node"
   },
-  "packageManager": "yarn@1.22.22+sha512.a6b2f7906b721bba3d67d4aff083df04dad64c399707841b7acf00f6b133b7ac24255f2652fa22ae3534329dc6180534e98d17432037ff6fd140556e2bb3137e"
+  "packageManager": "pnpm@10.15.1"
 }

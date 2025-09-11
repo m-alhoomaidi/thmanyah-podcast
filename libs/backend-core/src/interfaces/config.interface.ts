@@ -90,3 +90,11 @@ export interface ElasticsearchSearchConfig {
   sort?: string | string[];
   timeout?: string;
 }
+
+export interface CmsConfig {
+  baseUrl: string;
+  timeout?: number;
+  retries?: number;
+  retryDelay?: number;
+  headers?: Record<string, string>;
+}

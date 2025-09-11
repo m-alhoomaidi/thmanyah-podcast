@@ -1,7 +1,12 @@
 import { Injectable, NotFoundException, ConflictException, Inject } from '@nestjs/common';
-import { PrismaService } from '@providers/prisma/prisma.service';
-import { CreatePodcastDto, UpdatePodcastDto, CreateSeasonDto } from './dto/podcast.dto';
+import { PrismaService } from '@thmanya/backend-core';
+import {
+  CreatePodcastDto,
+  UpdatePodcastDto,
+  CreateSeasonDto,
+} from './dto/podcast.dto';
 import { PodcastRepository } from './repositories/podcast.repository.interface';
+import { SearchService } from '@v1/search/search.service';
 import { REPOSITORY_TOKENS } from '@common/constants/repository-tokens';
 
 @Injectable()
@@ -10,17 +15,28 @@ export class PodcastsService {
     @Inject(REPOSITORY_TOKENS.PODCAST_REPOSITORY)
     private podcastRepository: PodcastRepository,
     private prisma: PrismaService, // Keep for season management until we have SeasonRepository
+    private searchService: SearchService,
   ) {}
 
   async create(createPodcastDto: CreatePodcastDto) {
     // Check if slug already exists
-    const existingPodcast = await this.podcastRepository.findBySlug(createPodcastDto.slug);
+    const existingPodcast = await this.podcastRepository.findBySlug(
+      createPodcastDto.slug,
+    );
 
     if (existingPodcast) {
       throw new ConflictException('Podcast with this slug already exists');
     }
 
-    return this.podcastRepository.create(createPodcastDto);
+    const podcast = await this.podcastRepository.create(createPodcastDto);
+
+    try {
+      await this.searchService.indexPodcast(podcast.id);
+    } catch (error) {
+      console.error(`Failed to index podcast ${podcast.id} in search:`, error);
+    }
+
+    return podcast;
   }
 
   async findAll(page = 1, limit = 10, category?: string, language?: string) {
@@ -71,6 +87,15 @@ export class PodcastsService {
     return podcast;
   }
 
+  async getBatch(ids: string[]) {
+    if (!ids || ids.length === 0) {
+      return { podcasts: [] };
+    }
+
+    const podcasts = await this.podcastRepository.findByIds(ids);
+    return { podcasts };
+  }
+
   async update(id: string, updatePodcastDto: UpdatePodcastDto) {
     const podcast = await this.podcastRepository.findById(id);
 
@@ -78,7 +103,20 @@ export class PodcastsService {
       throw new NotFoundException('Podcast not found');
     }
 
-    return this.podcastRepository.update(id, updatePodcastDto);
+    const updatedPodcast = await this.podcastRepository.update(
+      id,
+      updatePodcastDto,
+    );
+
+    // Re-index in search
+    try {
+      await this.searchService.indexPodcast(id);
+    } catch (error) {
+      // Log error but don't fail the podcast update
+      console.error(`Failed to reindex podcast ${id} in search:`, error);
+    }
+
+    return updatedPodcast;
   }
 
   async remove(id: string) {
@@ -89,6 +127,14 @@ export class PodcastsService {
     }
 
     await this.podcastRepository.delete(id);
+
+    // Remove from search index
+    try {
+      await this.searchService.indexPodcast(id); // This will remove it since it's deleted
+    } catch (error) {
+      // Log error but don't fail the podcast deletion
+      console.error(`Failed to remove podcast ${id} from search:`, error);
+    }
 
     return { message: 'Podcast deleted successfully' };
   }
@@ -114,7 +160,9 @@ export class PodcastsService {
     });
 
     if (existingSeason) {
-      throw new ConflictException('Season with this number already exists for this podcast');
+      throw new ConflictException(
+        'Season with this number already exists for this podcast',
+      );
     }
 
     return this.prisma.season.create({

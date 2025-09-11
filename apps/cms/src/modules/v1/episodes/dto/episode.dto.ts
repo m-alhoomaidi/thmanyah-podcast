@@ -154,22 +154,6 @@ export class CreateEpisodeDto {
   @IsEnum(MediaSourceType)
   mediaSourceType: MediaSourceType;
 
-  // Internal MinIO Storage (when mediaSourceType = INTERNAL)
-  @ApiPropertyOptional({ example: 'episodes/thumbs/episode-thumb.jpg' })
-  @IsOptional()
-  @IsString()
-  thumbKey?: string;
-
-  @ApiPropertyOptional({ example: 'episodes/media/episode-audio.mp3' })
-  @IsOptional()
-  @IsString()
-  mediaKey?: string;
-
-  @ApiPropertyOptional({ example: 'episodes/captions/episode-captions.vtt' })
-  @IsOptional()
-  @IsString()
-  captionsKey?: string;
-
   // External URLs (when mediaSourceType != INTERNAL)
   @ApiPropertyOptional({
     example: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ',
@@ -298,27 +282,10 @@ export class UpdateEpisodeDto {
   @IsString()
   seasonId?: string;
 
-  @ApiPropertyOptional({ example: 'episodes/thumbs/episode-thumb-updated.jpg' })
-  @IsOptional()
-  @IsString()
-  thumbKey?: string;
-
-  @ApiPropertyOptional({ example: 'episodes/media/episode-audio-updated.mp3' })
-  @IsOptional()
-  @IsString()
-  mediaKey?: string;
-
   @ApiPropertyOptional({ example: 'Updated transcript...' })
   @IsOptional()
   @IsString()
   transcript?: string;
-
-  @ApiPropertyOptional({
-    example: 'episodes/captions/episode-captions-updated.vtt',
-  })
-  @IsOptional()
-  @IsString()
-  captionsKey?: string;
 
   @ApiPropertyOptional({ type: [PersonAssignmentDto] })
   @IsOptional()
@@ -335,53 +302,7 @@ export class UpdateEpisodeDto {
   tags?: TagAssignmentDto[];
 }
 
-export class CreatePersonDto {
-  @ApiProperty({
-    example: {
-      ar: 'أحمد محمد',
-      en: 'Ahmed Mohammed',
-    },
-    description: 'Person name in multiple languages',
-    type: 'object',
-    properties: {
-      ar: { type: 'string', description: 'Name in Arabic' },
-      en: { type: 'string', description: 'Name in English' },
-    },
-  })
-  @IsObject()
-  @ValidateNested()
-  @Type(() => MultilingualContentDto)
-  name: MultilingualContentDto;
 
-  @ApiPropertyOptional({ example: 'host' })
-  @IsOptional()
-  @IsString()
-  @MaxLength(50)
-  role?: string;
-
-  @ApiPropertyOptional({
-    example: {
-      ar: 'مقدم برامج ومؤسس شركة...',
-      en: 'TV host and company founder...',
-    },
-    description: 'Person biography in multiple languages',
-    type: 'object',
-    properties: {
-      ar: { type: 'string', description: 'Bio in Arabic' },
-      en: { type: 'string', description: 'Bio in English' },
-    },
-  })
-  @IsOptional()
-  @IsObject()
-  @ValidateNested()
-  @Type(() => OptionalMultilingualContentDto)
-  bio?: OptionalMultilingualContentDto;
-
-  @ApiPropertyOptional({ example: 'people/avatars/ahmed-avatar.jpg' })
-  @IsOptional()
-  @IsString()
-  avatarKey?: string;
-}
 
 export class CreateTagDto {
   @ApiProperty({
@@ -451,16 +372,7 @@ export class EpisodeResponseDto {
   metadata?: any;
 
   @ApiPropertyOptional()
-  thumbKey?: string;
-
-  @ApiPropertyOptional()
-  mediaKey?: string;
-
-  @ApiPropertyOptional()
   transcript?: string;
-
-  @ApiPropertyOptional()
-  captionsKey?: string;
 
   @ApiProperty()
   createdAt: Date;

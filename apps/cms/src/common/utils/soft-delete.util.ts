@@ -63,7 +63,10 @@ export function buildIncludeClause(
   const processedInclude: any = {};
 
   for (const [key, value] of Object.entries(include)) {
-    if (typeof value === 'boolean') {
+    if (key === '_count') {
+      // _count fields don't support where clauses, so leave them as-is
+      processedInclude[key] = value;
+    } else if (typeof value === 'boolean') {
       // Simple include: { posts: true }
       processedInclude[key] = includeDeleted
         ? true

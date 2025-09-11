@@ -9,3 +9,6 @@ export * from "./utils";
 export * from "./interceptors";
 
 export * from "./modules";
+
+
+export * from "./providers";

@@ -23,32 +23,35 @@ enum PublishStatus {
 
 model AdminUser {
   id           String    @id @default(cuid())
-  email        String    @unique
-  passwordHash String
-  role         AdminRole @default(EDITOR)
-  isActive     Boolean   @default(true)
+  email        String    @unique @map("email")  
+  passwordHash String    @map("password_hash")
+  role         AdminRole @default(EDITOR) @map("role")
+  isActive     Boolean   @default(true) @map("is_active")
 
-  createdAt DateTime  @default(now())
-  updatedAt DateTime  @updatedAt
-  deletedAt DateTime?
+  createdAt DateTime  @default(now()) @map("created_at")    
+  updatedAt DateTime  @updatedAt @map("updated_at")
+  deletedAt DateTime? @map("deleted_at")
+
+  @@map("admin_user")
 }
 
 model Podcast {
   id          String   @id @default(cuid())
   title       Json     // { "ar": "العنوان بالعربي", "en": "Title in English" }
-  slug        String   @unique
-  description Json?    // { "ar": "الوصف بالعربي", "en": "Description in English" }
-  coverKey    String?  // MinIO object key for cover image
-  category    String?
-  language    String   @default("ar") // Primary language, but content supports multiple
+  slug        String   @unique @map("slug")
+  description Json?     // { "ar": "الوصف بالعربي", "en": "Description in English" }
+  category    String? @map("category")
+  language    String   @default("ar") @map("language") // Primary language, but content supports multiple
 
   seasons   Season[]
   episodes  Episode[]
 
-  createdAt DateTime  @default(now())
-  updatedAt DateTime  @updatedAt
-  deletedAt DateTime?
+  createdAt DateTime  @default(now()) @map("created_at")
+  updatedAt DateTime  @updatedAt @map("updated_at")
+  deletedAt DateTime? @map("deleted_at")
 
+
+@@map("podcast")
   @@index([category])
   @@index([language])
   
@@ -56,22 +59,23 @@ model Podcast {
 
 model Season {
   id        String   @id @default(cuid())
-  number    Int
+  number    Int @map("number")
   podcast   Podcast  @relation(fields: [podcastId], references: [id], onDelete: Cascade)
-  podcastId String
+  podcastId String @map("podcast_id")
 
   episodes  Episode[]
 
-  createdAt DateTime  @default(now())
-  updatedAt DateTime  @updatedAt
-  deletedAt DateTime?
+  createdAt DateTime  @default(now()) @map("created_at")
+  updatedAt DateTime  @updatedAt @map("updated_at")   
+  deletedAt DateTime? @map("deleted_at")
 
   @@unique([podcastId, number])
+  @@map("season")
   
 }
 
 enum MediaSourceType {
-  INTERNAL  // Uploaded to our MinIO
+  INTERNAL  //
   YOUTUBE
   SPOTIFY
   APPLE_PODCASTS
@@ -82,42 +86,37 @@ enum MediaSourceType {
 
 model Episode {
   id            String        @id @default(cuid())
-  title         Json          // { "ar": "عنوان الحلقة", "en": "Episode Title" }
-  slug          String        @unique
-  status        PublishStatus @default(DRAFT)
-  publishAt     DateTime?
-  durationSec   Int?
-  summary       Json?         // { "ar": "ملخص قصير", "en": "Short summary" }
+  title         Json          @map("title") // { "ar": "عنوان الحلقة", "en": "Episode Title" } @map("title")
+  slug          String        @unique @map("slug")
+  status        PublishStatus @default(DRAFT) @map("status")  
+  publishAt     DateTime?     @map("publish_at")
+  durationSec   Int?          @map("duration_sec")
+  summary       Json?         @map("summary") // { "ar": "ملخص قصير", "en": "Short summary" } @map("summary")
   description   Json?         // { "ar": "وصف مفصل", "en": "Detailed description" }
   metadata      Json?         // any extra fields you want (e.g., chapter markers)
 
   // relations
   podcast     Podcast? @relation(fields: [podcastId], references: [id], onDelete: SetNull)
-  podcastId   String?
+  podcastId   String? @map("podcast_id")
   season      Season?  @relation(fields: [seasonId], references: [id], onDelete: SetNull)
-  seasonId    String?
+  seasonId    String? @map("season_id")
 
-  // Media Sources - Hybrid Approach
-  // Internal MinIO storage
-  thumbKey    String?  // thumbnail image key (MinIO)
-  mediaKey    String?  // video/audio main file key (MinIO)
-  captionsKey String?  // e.g., VTT/SRT object key (MinIO)
+  
   
   // External URLs
   mediaSourceType MediaSourceType @default(INTERNAL)
-  externalUrl     String?          // YouTube, Spotify, etc. URLs
-  thumbnailUrl    String?          // External thumbnail URL
-  captionsUrl     String?          // External captions URL
+  externalUrl     String?          @map("external_url") // YouTube, Spotify, etc. URLs
+  thumbnailUrl    String?          @map("thumbnail_url") // External thumbnail URL
+  captionsUrl     String?          @map("captions_url") // External captions URL
   
-  // Common fields
-  transcript  String?  // plain text transcript
+  transcript  Json?  @map("transcript") // plain text transcript
   
   // External platform metadata
-  externalId       String? // YouTube video ID, Spotify episode ID, etc.
-  platformMetadata Json?   // Platform-specific data (view counts, likes, etc.)
+  externalId       String? @map("external_id")  
+  platformMetadata Json?   @map("platform_metadata") 
 
   // joins
-  people EpisodePerson[]
+  people EpisodePerson[] 
   tags   EpisodeTag[]
 
   createdAt DateTime  @default(now())
@@ -128,60 +127,66 @@ model Episode {
   @@index([status, publishAt])
   @@index([podcastId, seasonId, status, publishAt])
   @@index([title])
-  @@index([mediaSourceType])
+  @@index([mediaSourceType])  
   @@index([externalId])
+  @@map("episode")
   
 }
 
 model Person {
   id        String   @id @default(cuid())
-  name      Json     // { "ar": "الاسم بالعربي", "en": "Name in English" }
-  role      String?  // host, guest, editor, etc.
-  bio       Json?    // { "ar": "السيرة الذاتية", "en": "Biography" }
-  avatarKey String?  // MinIO key if you store avatars
-
+  name      Json     @map("name") // { "ar": "الاسم بالعربي", "en": "Name in English" }
+  role      String?  @map("role") // host, guest, editor, etc.
+  bio       Json?    @map("bio") // { "ar": "السيرة الذاتية", "en": "Biography" }
+  avatarUrl  String?  @map("avatar_url") 
   episodes  EpisodePerson[]
 
   createdAt DateTime  @default(now())
-  updatedAt DateTime  @updatedAt
-  deletedAt DateTime?
+  updatedAt DateTime  @updatedAt @map("updated_at")
+  deletedAt DateTime? @map("deleted_at")
 
   @@index([name])
- 
+  @@map("person")
 }
 
 model Tag {
   id       String @id @default(cuid())
-  name     Json   @unique // { "ar": "التكنولوجيا", "en": "Technology" }
+  name     Json   @unique @map("name") // { "ar": "التكنولوجيا", "en": "Technology" }
 
   episodes EpisodeTag[]
 
   createdAt DateTime  @default(now())
-  updatedAt DateTime  @updatedAt
-  deletedAt DateTime?
+  updatedAt DateTime  @updatedAt @map("updated_at")   
+  deletedAt DateTime? @map("deleted_at")
 
+  @@map("tag")
   
 }
 
 model EpisodePerson {
   episode   Episode @relation(fields: [episodeId], references: [id], onDelete: Cascade)
-  episodeId String
+  episodeId String @map("episode_id")
   person    Person  @relation(fields: [personId], references: [id], onDelete: Cascade)
-  personId  String
+  personId  String @map("person_id")
   role      String? // override per-episode (e.g., "guest")
 
-  deletedAt DateTime?
+  deletedAt DateTime? @map("deleted_at")
 
   @@id([episodeId, personId])
+  @@map("episode_person")
 }
 
 model EpisodeTag {
   episode   Episode @relation(fields: [episodeId], references: [id], onDelete: Cascade)
-  episodeId String
+  episodeId String @map("episode_id")
   tag       Tag     @relation(fields: [tagId], references: [id], onDelete: Cascade)
-  tagId     String
+  tagId     String @map("tag_id")
   
-  deletedAt DateTime?
+  deletedAt DateTime? @map("deleted_at")
 
   @@id([episodeId, tagId])
-}
+  @@map("episode_tag")
+  }
+
+
+

@@ -22,7 +22,8 @@
       "@common/*": ["src/common/*"],
       "@configs/*": ["src/configs/*"],
       "@modules/*": ["src/modules/*"],
-      "@providers/*": ["src/providers/*"]
+      "@providers/*": ["src/providers/*"],
+      "@v1/*": ["src/modules/v1/*"]
     }
   }
 }

@@ -13,13 +13,11 @@ export interface EpisodeEntity {
   podcastId?: string | null;
   seasonId?: string | null;
   mediaSourceType: string;
-  thumbKey?: string | null;
-  mediaKey?: string | null;
-  captionsKey?: string | null;
+
   externalUrl?: string | null;
   thumbnailUrl?: string | null;
   captionsUrl?: string | null;
-  transcript?: string | null;
+  transcript?: any | null;
   externalId?: string | null;
   platformMetadata?: any;
   createdAt: Date;
@@ -28,6 +26,8 @@ export interface EpisodeEntity {
   season?: any;
   people?: any[];
   tags?: any[];
+
+  deletedAt: Date | null;
 }
 
 export interface CreateEpisodeData {
@@ -42,9 +42,6 @@ export interface CreateEpisodeData {
   podcastId?: string;
   seasonId?: string;
   mediaSourceType: string;
-  thumbKey?: string;
-  mediaKey?: string;
-  captionsKey?: string;
   externalUrl?: string;
   thumbnailUrl?: string;
   captionsUrl?: string;
@@ -64,9 +61,6 @@ export interface UpdateEpisodeData {
   podcastId?: string;
   seasonId?: string;
   mediaSourceType?: string;
-  thumbKey?: string;
-  mediaKey?: string;
-  captionsKey?: string;
   externalUrl?: string;
   thumbnailUrl?: string;
   captionsUrl?: string;
@@ -89,6 +83,7 @@ export interface EpisodeSearchOptions {
 
 export interface EpisodeRepository
   extends BaseRepository<EpisodeEntity, CreateEpisodeData, UpdateEpisodeData> {
+  findByIds(ids: string[]): Promise<EpisodeEntity[]>;
   findBySlug(slug: string): Promise<EpisodeEntity | null>;
   findByPodcast(
     podcastId: string,

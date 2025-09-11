@@ -36,7 +36,7 @@ async function bootstrap() {
     .addTag('Auth', 'Authentication and authorization endpoints')
     .addTag('Podcasts', 'Podcast and season management')
     .addTag('Episodes', 'Episode, people, and tag management')
-    .addTag('People', 'Person management for podcast participants')
+    .addTag('Person', 'Person management for podcast participants')
     .addTag('Tags', 'Tag management for content categorization')
     .addServer('http://localhost:3000', 'Development server')
     .addServer('https://api.thmanya.com', 'Production server')
