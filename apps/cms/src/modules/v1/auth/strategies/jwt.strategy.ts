@@ -26,7 +26,7 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
   async validate(payload: any) {
     const userId = payload.sub;
     const cacheKey = this.CACHE_KEYS.JWT_USER(userId);
-    
+
     const user = await this.cacheService.getOrSet(
       cacheKey,
       async () => {
@@ -44,4 +44,3 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
     return { userId: user.id, email: user.email, role: user.role };
   }
 }
-

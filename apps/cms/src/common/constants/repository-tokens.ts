@@ -7,5 +7,5 @@ export const REPOSITORY_TOKENS = {
   SEARCH_REPOSITORY: 'SearchRepository',
 } as const;
 
-export type RepositoryToken = (typeof REPOSITORY_TOKENS)[keyof typeof REPOSITORY_TOKENS];
-
+export type RepositoryToken =
+  (typeof REPOSITORY_TOKENS)[keyof typeof REPOSITORY_TOKENS];

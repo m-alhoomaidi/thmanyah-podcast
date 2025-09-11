@@ -1,4 +1,8 @@
-import { Injectable, UnauthorizedException, ConflictException } from '@nestjs/common';
+import {
+  Injectable,
+  UnauthorizedException,
+  ConflictException,
+} from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import { PrismaService } from '@thmanya/backend-core';
 import * as bcrypt from 'bcryptjs';
@@ -20,7 +24,10 @@ export class AuthService {
       throw new UnauthorizedException('Invalid credentials');
     }
 
-    const passwordValid = await bcrypt.compare(loginDto.password, user.passwordHash);
+    const passwordValid = await bcrypt.compare(
+      loginDto.password,
+      user.passwordHash,
+    );
     if (!passwordValid) {
       throw new UnauthorizedException('Invalid credentials');
     }
@@ -76,4 +83,3 @@ export class AuthService {
     return user;
   }
 }
-

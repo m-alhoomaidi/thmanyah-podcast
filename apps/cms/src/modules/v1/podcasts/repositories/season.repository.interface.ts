@@ -23,10 +23,12 @@ export interface UpdateSeasonData {
 export interface SeasonRepository
   extends BaseRepository<SeasonEntity, CreateSeasonData, UpdateSeasonData> {
   findByPodcastId(podcastId: string): Promise<SeasonEntity[]>;
-  findByPodcastIdAndNumber(podcastId: string, number: number): Promise<SeasonEntity | null>;
-  findByPodcastIdAndSeasonId(podcastId: string, seasonId: string): Promise<SeasonEntity | null>;
+  findByPodcastIdAndNumber(
+    podcastId: string,
+    number: number,
+  ): Promise<SeasonEntity | null>;
+  findByPodcastIdAndSeasonId(
+    podcastId: string,
+    seasonId: string,
+  ): Promise<SeasonEntity | null>;
 }
-
-
-
-

@@ -302,8 +302,6 @@ export class UpdateEpisodeDto {
   tags?: TagAssignmentDto[];
 }
 
-
-
 export class CreateTagDto {
   @ApiProperty({
     example: {
@@ -345,7 +343,10 @@ export class UpdateTagDto {
 
 // Base response DTOs for nested objects
 export class PersonResponseDto {
-  @ApiProperty({ example: 'person-id-123', description: 'Unique identifier for the person' })
+  @ApiProperty({
+    example: 'person-id-123',
+    description: 'Unique identifier for the person',
+  })
   id: string;
 
   @ApiProperty({
@@ -354,7 +355,10 @@ export class PersonResponseDto {
   })
   name: string;
 
-  @ApiPropertyOptional({ example: 'host', description: 'Role of the person in the episode' })
+  @ApiPropertyOptional({
+    example: 'host',
+    description: 'Role of the person in the episode',
+  })
   role?: string;
 
   @ApiPropertyOptional({
@@ -363,12 +367,18 @@ export class PersonResponseDto {
   })
   bio?: string;
 
-  @ApiPropertyOptional({ example: 'people/avatars/ahmed-avatar.jpg', description: 'URL to person avatar image' })
+  @ApiPropertyOptional({
+    example: 'people/avatars/ahmed-avatar.jpg',
+    description: 'URL to person avatar image',
+  })
   avatarUrl?: string;
 }
 
 export class TagResponseDto {
-  @ApiProperty({ example: 'tag-id-123', description: 'Unique identifier for the tag' })
+  @ApiProperty({
+    example: 'tag-id-123',
+    description: 'Unique identifier for the tag',
+  })
   id: string;
 
   @ApiProperty({
@@ -377,29 +387,47 @@ export class TagResponseDto {
   })
   name: string;
 
-  @ApiProperty({ example: '2024-01-15T10:00:00Z', description: 'When the tag was created' })
+  @ApiProperty({
+    example: '2024-01-15T10:00:00Z',
+    description: 'When the tag was created',
+  })
   createdAt: Date;
 
-  @ApiProperty({ example: '2024-01-15T10:00:00Z', description: 'When the tag was last updated' })
+  @ApiProperty({
+    example: '2024-01-15T10:00:00Z',
+    description: 'When the tag was last updated',
+  })
   updatedAt: Date;
 }
 
 export class SeasonResponseDto {
-  @ApiProperty({ example: 'season-id-123', description: 'Unique identifier for the season' })
+  @ApiProperty({
+    example: 'season-id-123',
+    description: 'Unique identifier for the season',
+  })
   id: string;
 
   @ApiProperty({ example: 1, description: 'Season number' })
   number: number;
 
-  @ApiProperty({ example: '2024-01-15T10:00:00Z', description: 'When the season was created' })
+  @ApiProperty({
+    example: '2024-01-15T10:00:00Z',
+    description: 'When the season was created',
+  })
   createdAt: Date;
 
-  @ApiProperty({ example: '2024-01-15T10:00:00Z', description: 'When the season was last updated' })
+  @ApiProperty({
+    example: '2024-01-15T10:00:00Z',
+    description: 'When the season was last updated',
+  })
   updatedAt: Date;
 }
 
 export class PodcastResponseDto {
-  @ApiProperty({ example: 'podcast-id-123', description: 'Unique identifier for the podcast' })
+  @ApiProperty({
+    example: 'podcast-id-123',
+    description: 'Unique identifier for the podcast',
+  })
   id: string;
 
   @ApiProperty({
@@ -408,7 +436,10 @@ export class PodcastResponseDto {
   })
   title: string;
 
-  @ApiProperty({ example: 'thmanya-podcast', description: 'URL-friendly identifier for the podcast' })
+  @ApiProperty({
+    example: 'thmanya-podcast',
+    description: 'URL-friendly identifier for the podcast',
+  })
   slug: string;
 
   @ApiPropertyOptional({
@@ -417,16 +448,28 @@ export class PodcastResponseDto {
   })
   description?: string;
 
-  @ApiPropertyOptional({ example: 'Technology', description: 'Podcast category' })
+  @ApiPropertyOptional({
+    example: 'Technology',
+    description: 'Podcast category',
+  })
   category?: string;
 
-  @ApiProperty({ example: 'ar', description: 'Primary language of the podcast' })
+  @ApiProperty({
+    example: 'ar',
+    description: 'Primary language of the podcast',
+  })
   language: string;
 
-  @ApiProperty({ example: '2024-01-15T10:00:00Z', description: 'When the podcast was created' })
+  @ApiProperty({
+    example: '2024-01-15T10:00:00Z',
+    description: 'When the podcast was created',
+  })
   createdAt: Date;
 
-  @ApiProperty({ example: '2024-01-15T10:00:00Z', description: 'When the podcast was last updated' })
+  @ApiProperty({
+    example: '2024-01-15T10:00:00Z',
+    description: 'When the podcast was last updated',
+  })
   updatedAt: Date;
 }
 
