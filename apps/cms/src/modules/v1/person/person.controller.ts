@@ -6,7 +6,8 @@ import {
   ApiResponse,
   ApiTags,
 } from '@nestjs/swagger';
-import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
+import { ConditionalAuthGuard } from '../auth/guards/conditional-auth.guard';
+import { Internal } from '../auth/decorators/internal.decorator';
 import {
   Body,
   Controller,
@@ -21,18 +22,26 @@ import {
   UseGuards,
 } from '@nestjs/common';
 import { PersonService } from './person.service';
-import { CreatePersonDto } from './dto/create-person.dto';
+import {
+  CreatePersonDto,
+  PersonResponseDto,
+  PaginatedPersonResponseDto,
+} from './dto/create-person.dto';
 
 @ApiTags('Person')
 @Controller('person')
-@UseGuards(JwtAuthGuard)
+@UseGuards(ConditionalAuthGuard)
 @ApiBearerAuth('bearer')
 export class PersonController {
   constructor(private readonly personService: PersonService) {}
 
   @Post()
   @ApiOperation({ summary: 'Create new person' })
-  @ApiResponse({ status: 201, description: 'Person created successfully' })
+  @ApiResponse({
+    status: 201,
+    description: 'Person created successfully',
+    type: PersonResponseDto,
+  })
   createPerson(@Body() createPersonDto: CreatePersonDto) {
     return this.personService.createPerson(createPersonDto);
   }
@@ -42,7 +51,11 @@ export class PersonController {
   @ApiQuery({ name: 'page', required: false, type: Number, example: 1 })
   @ApiQuery({ name: 'limit', required: false, type: Number, example: 10 })
   @ApiQuery({ name: 'search', required: false, type: String, example: 'أحمد' })
-  @ApiResponse({ status: 200, description: 'person retrieved successfully' })
+  @ApiResponse({
+    status: 200,
+    description: 'People retrieved successfully',
+    type: PaginatedPersonResponseDto,
+  })
   findAllperson(
     @Query('page', new DefaultValuePipe(1), ParseIntPipe) page: number,
     @Query('limit', new DefaultValuePipe(10), ParseIntPipe) limit: number,
@@ -54,7 +67,11 @@ export class PersonController {
   @Patch(':id')
   @ApiOperation({ summary: 'Update person' })
   @ApiParam({ name: 'id', description: 'Person ID' })
-  @ApiResponse({ status: 200, description: 'Person updated successfully' })
+  @ApiResponse({
+    status: 200,
+    description: 'Person updated successfully',
+    type: PersonResponseDto,
+  })
   @ApiResponse({ status: 404, description: 'Person not found' })
   updatePerson(
     @Param('id') id: string,

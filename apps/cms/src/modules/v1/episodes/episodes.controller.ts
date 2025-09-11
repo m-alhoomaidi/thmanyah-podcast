@@ -26,6 +26,10 @@ import {
   UpdateEpisodeDto,
   CreateTagDto,
   EpisodeResponseDto,
+  PaginatedEpisodeResponseDto,
+  BatchEpisodeResponseDto,
+  TagResponseDto,
+  PaginatedTagResponseDto,
   PublishStatus,
 } from './dto/episode.dto';
 import { ConditionalAuthGuard } from '../auth/guards/conditional-auth.guard';
@@ -71,7 +75,11 @@ export class EpisodesController {
     type: String,
     example: 'تكنولوجيا',
   })
-  @ApiResponse({ status: 200, description: 'Episodes retrieved successfully' })
+  @ApiResponse({
+    status: 200,
+    description: 'Episodes retrieved successfully',
+    type: PaginatedEpisodeResponseDto,
+  })
   findAll(
     @Query('page', new DefaultValuePipe(1), ParseIntPipe) page: number,
     @Query('limit', new DefaultValuePipe(10), ParseIntPipe) limit: number,
@@ -138,15 +146,7 @@ export class EpisodesController {
   @ApiResponse({
     status: 200,
     description: 'Episodes retrieved successfully',
-    schema: {
-      type: 'object',
-      properties: {
-        episodes: {
-          type: 'array',
-          items: { $ref: '#/components/schemas/EpisodeResponseDto' },
-        },
-      },
-    },
+    type: BatchEpisodeResponseDto,
   })
   getBatch(@Body() body: { ids: string[] }) {
     return this.episodesService.getBatch(body.ids);
@@ -184,7 +184,11 @@ export class TagsController {
 
   @Post()
   @ApiOperation({ summary: 'Create new tag' })
-  @ApiResponse({ status: 201, description: 'Tag created successfully' })
+  @ApiResponse({
+    status: 201,
+    description: 'Tag created successfully',
+    type: TagResponseDto,
+  })
   @ApiResponse({
     status: 409,
     description: 'Tag with this name already exists',
@@ -203,7 +207,11 @@ export class TagsController {
     type: String,
     example: 'تكنولوجيا',
   })
-  @ApiResponse({ status: 200, description: 'Tags retrieved successfully' })
+  @ApiResponse({
+    status: 200,
+    description: 'Tags retrieved successfully',
+    type: PaginatedTagResponseDto,
+  })
   findAllTags(
     @Query('page', new DefaultValuePipe(1), ParseIntPipe) page: number,
     @Query('limit', new DefaultValuePipe(10), ParseIntPipe) limit: number,
@@ -215,7 +223,11 @@ export class TagsController {
   @Patch(':id')
   @ApiOperation({ summary: 'Update tag' })
   @ApiParam({ name: 'id', description: 'Tag ID' })
-  @ApiResponse({ status: 200, description: 'Tag updated successfully' })
+  @ApiResponse({
+    status: 200,
+    description: 'Tag updated successfully',
+    type: TagResponseDto,
+  })
   @ApiResponse({ status: 404, description: 'Tag not found' })
   @ApiResponse({
     status: 409,

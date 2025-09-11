@@ -3,8 +3,10 @@ import { PrismaPersonRepository } from './repositories/person.repository';
 import { REPOSITORY_TOKENS } from '@/common/constants/repository-tokens';
 import { PersonController } from './person.controller';
 import { PersonService } from './person.service';
+import { AuthModule } from '../auth/auth.module';
 
 @Module({
+  imports: [AuthModule],
   controllers: [PersonController],
   providers: [
     PersonService,
