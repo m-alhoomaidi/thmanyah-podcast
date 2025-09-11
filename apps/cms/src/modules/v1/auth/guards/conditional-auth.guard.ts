@@ -26,7 +26,6 @@ export class ConditionalAuthGuard implements CanActivate {
       return this.internalGuard.canActivate(context);
     }
 
-    // For non-internal endpoints, use JWT authentication
     return this.jwtAuthGuard.canActivate(context);
   }
 }

@@ -46,6 +46,8 @@ services:
       # Database Configuration
       DATABASE_URL: "postgresql://thmanya_user:thmanya_password@postgres:5432/thmanya_podcast?schema=public&connection_limit=20&pool_timeout=20"
       
+
+      SEARCH_DB_URL: "postgresql://thmanya_user:thmanya_password@postgres:5432/search_db?schema=public&connection_limit=20&pool_timeout=20"
       # JWT Configuration
       JWT_SECRET: "thmanya-super-secret-jwt-key-for-development"
       JWT_EXPIRES_IN: "24h"
@@ -64,7 +66,7 @@ services:
       # Elasticsearch Configuration (optional for search functionality)
       ELASTICSEARCH_URL: ""
     ports:
-      - "3100:3000"
+      - "3000:3000"
     depends_on:
       postgres:
         condition: service_healthy
@@ -90,6 +92,8 @@ services:
       # Database Configuration
       DATABASE_URL: "postgresql://thmanya_user:thmanya_password@postgres:5432/thmanya_podcast?schema=public&connection_limit=20&pool_timeout=20"
       
+      SEARCH_DB_URL: "postgresql://thmanya_user:thmanya_password@postgres:5432/search_db?schema=public&connection_limit=20&pool_timeout=20"
+
       # Application Configuration
       PORT: 3001
       NODE_ENV: "production"
@@ -107,10 +111,9 @@ services:
       CMS_RETRIES: "3"
       CMS_RETRY_DELAY: "1000"
       
-      # CORS Configuration
-      CORS_ORIGINS: "http://localhost:3000,http://cms:3000"
+      
     ports:
-      - "3101:3001"
+      - "3001:3001"
     depends_on:
       postgres:
         condition: service_healthy

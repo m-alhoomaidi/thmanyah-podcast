@@ -1,5 +1,4 @@
-// This is your Prisma schema file,
-// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
 
 generator client {
   provider = "prisma-client-js"
@@ -10,7 +9,7 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
-// Search Analytics Tables
+// TODO future use
 model SearchQuery {
   id           String   @id @default(cuid())
   query        String   @map("query")
@@ -24,8 +23,7 @@ model SearchQuery {
   createdAt    DateTime @default(now()) @map("created_at")
   updatedAt    DateTime @updatedAt @map("updated_at")
 
-  // Relations
-  searchAnalytics SearchAnalytics[]
+    searchAnalytics SearchAnalytics[]
 
   @@unique([query, language])
   @@index([query])
@@ -40,7 +38,7 @@ model SearchAnalytics {
   query         String    @map("query")
   language      String   @map("language") @default("ar")
   resultsCount  Int       @default(0) @map("results_count")
-  searchTime    Int?      @map("search_time") // Search time in milliseconds
+  searchTime    Int?      @map("search_time") 
   userId        String?   @map("user_id")
   ipAddress     String?   @map("ip_address")
   userAgent     String?   @map("user_agent")
@@ -60,7 +58,6 @@ model SearchAnalytics {
 
 
 
-// Popular Search Terms
 model PopularSearch {
   id           String   @id @default(cuid())
   query        String   @unique @map("query")
@@ -76,7 +73,6 @@ model PopularSearch {
   @@map("popular_search")
 }
 
-// Search Suggestions
 model SearchSuggestion {
   id         String   @id @default(cuid())
   suggestion String   @map("suggestion")
@@ -96,7 +92,6 @@ model SearchSuggestion {
   @@map("search_suggestion")
 }
 
-// Search Performance Metrics
 model SearchMetrics {
   id            String   @id @default(cuid())
   date          DateTime @default(now()) @map("date")

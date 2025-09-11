@@ -32,7 +32,7 @@ function getDbNameFromUrl(url: string): string {
   // crude parse: last path segment in connection string
   const m = url.split("/").pop();
   if (!m) throw new Error("Invalid SEARCH_DB_URL");
-  return m.split("?")[0];
+  return m?.split("?")[0];
 }
 
 async function ensureDatabaseExists(

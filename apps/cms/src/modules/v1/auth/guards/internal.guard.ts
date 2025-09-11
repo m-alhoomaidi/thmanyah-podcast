@@ -16,7 +16,6 @@ export class InternalGuard implements CanActivate {
       return true;
     }
 
-    // For non-internal endpoints, this guard should not interfere
     // The JwtAuthGuard will handle the authentication
     return true;
   }

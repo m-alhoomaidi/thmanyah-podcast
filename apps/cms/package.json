@@ -22,7 +22,8 @@
     "search:setup": "node scripts/setup-search-simple.js",
     "docs:dev": "zudoku dev",
     "docs:build": "zudoku build",
-    "docs:serve": "zudoku serve"
+    "docs:serve": "zudoku serve",
+    "db:generate": "prisma generate"
   },
   "dependencies": {
     "@nestjs/common": "^11.0.1",

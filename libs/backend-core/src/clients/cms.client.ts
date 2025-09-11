@@ -94,13 +94,6 @@ export interface CmsSearchPodcastsParams {
   language?: string;
 }
 
-export interface CmsSearchMultilingualParams {
-  q: string;
-  preferredLang?: string;
-  page?: number;
-  limit?: number;
-}
-
 @Injectable()
 export class CmsClient implements OnModuleDestroy {
   private readonly logger = new Logger(CmsClient.name);
@@ -119,12 +112,9 @@ export class CmsClient implements OnModuleDestroy {
     this.setupInterceptors();
   }
 
-  async onModuleDestroy() {
-    // Cleanup if needed
-  }
+  async onModuleDestroy() {}
 
   private setupInterceptors(): void {
-    // Request interceptor
     this.httpClient.interceptors.request.use(
       (config: InternalAxiosRequestConfig) => {
         this.logger.debug(
@@ -138,7 +128,6 @@ export class CmsClient implements OnModuleDestroy {
       }
     );
 
-    // Response interceptor
     this.httpClient.interceptors.response.use(
       (response: AxiosResponse) => {
         this.logger.debug(
@@ -204,13 +193,9 @@ export class CmsClient implements OnModuleDestroy {
       }
     }
 
-    // This should never be reached due to the loop structure, but TypeScript needs it
     throw new Error("Request failed after all retry attempts");
   }
 
-  /**
-   * Get episode by ID
-   */
   async getEpisode(id: string): Promise<CmsEpisode> {
     try {
       return await this.makeRequest<CmsEpisode>(
@@ -226,9 +211,6 @@ export class CmsClient implements OnModuleDestroy {
     }
   }
 
-  /**
-   * Get podcast by ID
-   */
   async getPodcast(id: string): Promise<CmsPodcast> {
     try {
       return await this.makeRequest<CmsPodcast>(
@@ -244,9 +226,6 @@ export class CmsClient implements OnModuleDestroy {
     }
   }
 
-  /**
-   * Get multiple episodes by IDs
-   */
   async getEpisodes(ids: string[]): Promise<CmsEpisode[]> {
     try {
       if (ids.length === 0) return [];
@@ -267,9 +246,6 @@ export class CmsClient implements OnModuleDestroy {
     }
   }
 
-  /**
-   * Get multiple podcasts by IDs
-   */
   async getPodcasts(ids: string[]): Promise<CmsPodcast[]> {
     try {
       if (ids.length === 0) return [];
@@ -290,9 +266,6 @@ export class CmsClient implements OnModuleDestroy {
     }
   }
 
-  /**
-   * Health check
-   */
   async healthCheck(): Promise<CmsHealthResponse> {
     try {
       return await this.makeRequest<CmsHealthResponse>("GET", "/health");
@@ -305,9 +278,6 @@ export class CmsClient implements OnModuleDestroy {
     }
   }
 
-  /**
-   * Get client instance for advanced usage
-   */
   getClient(): AxiosInstance {
     return this.httpClient;
   }

@@ -60,36 +60,6 @@ export class SearchService {
     }
   }
 
-  async searchMultilingual(
-    query: string,
-    preferredLang = "ar",
-    options: SearchOptions = {}
-  ): Promise<SearchResponse> {
-    try {
-      return await this.searchRepository.searchMultilingual(
-        query,
-        preferredLang,
-        options
-      );
-    } catch (error) {
-      this.logger.error("Error in multilingual search:", error);
-      return { results: [], total: 0 };
-    }
-  }
-
-  async getSuggestions(
-    query: string,
-    lang?: string,
-    limit = 10
-  ): Promise<string[]> {
-    try {
-      return await this.searchRepository.getSuggestions(query, lang, limit);
-    } catch (error) {
-      this.logger.error("Error getting suggestions:", error);
-      return [];
-    }
-  }
-
   async getRecordsByDocId(docId: string, kind?: string) {
     try {
       return await this.searchRepository.getRecordsByDocId(docId, kind);
@@ -174,8 +144,6 @@ export class SearchService {
   async removePodcast(podcastId: string): Promise<void> {
     await this.searchRepository.removeRecordsByPodcastId(podcastId);
   }
-
-
 
   private hasContentForLanguage(
     episode: EpisodePayload,

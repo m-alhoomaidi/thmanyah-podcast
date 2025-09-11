@@ -3,9 +3,6 @@ import { MediaSourceType } from '../dto/media.dto';
 
 @Injectable()
 export class MediaHelperService {
-  /**
-   * Validates that the episode data is consistent based on media source type
-   */
   validateEpisodeMedia(episodeData: any): {
     isValid: boolean;
     errors: string[];
@@ -71,9 +68,6 @@ export class MediaHelperService {
     };
   }
 
-  /**
-   * Extracts metadata from external URLs
-   */
   async extractExternalMetadata(
     url: string,
     sourceType: MediaSourceType,
@@ -93,9 +87,6 @@ export class MediaHelperService {
     }
   }
 
-  /**
-   * Gets the appropriate media URL for playback
-   */
   getMediaUrl(episode: any, baseMinioUrl: string = ''): string {
     switch (episode.mediaSourceType) {
       case MediaSourceType.INTERNAL:
@@ -105,9 +96,6 @@ export class MediaHelperService {
     }
   }
 
-  /**
-   * Gets the appropriate thumbnail URL
-   */
   getThumbnailUrl(episode: any, baseMinioUrl: string = ''): string {
     switch (episode.mediaSourceType) {
       case MediaSourceType.INTERNAL:
@@ -117,9 +105,6 @@ export class MediaHelperService {
     }
   }
 
-  /**
-   * Gets the appropriate captions URL
-   */
   getCaptionsUrl(episode: any, baseMinioUrl: string = ''): string {
     switch (episode.mediaSourceType) {
       case MediaSourceType.INTERNAL:
@@ -183,9 +168,6 @@ export class MediaHelperService {
     return match ? match[1] : null;
   }
 
-  /**
-   * Determines if an episode needs metadata refresh
-   */
   shouldRefreshMetadata(episode: any): boolean {
     if (episode.mediaSourceType === MediaSourceType.INTERNAL) {
       return false;
@@ -200,13 +182,9 @@ export class MediaHelperService {
     const daysSinceExtraction =
       (Date.now() - extractedAt.getTime()) / (1000 * 60 * 60 * 24);
 
-    // Refresh if older than 7 days
     return daysSinceExtraction > 7;
   }
 
-  /**
-   * Creates a unified media response for API consumers
-   */
   formatMediaResponse(episode: any, baseMinioUrl: string = ''): any {
     return {
       id: episode.id,

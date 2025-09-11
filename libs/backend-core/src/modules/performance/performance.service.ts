@@ -273,7 +273,6 @@ export class PerformanceService {
       return stats;
     } catch (error) {
       this.logger.warn("Failed to get database pool stats:", error);
-      // Fallback to basic connection check
       const isHealthy = await this.prismaService.isHealthy();
       return {
         active: isHealthy ? 1 : 0,
