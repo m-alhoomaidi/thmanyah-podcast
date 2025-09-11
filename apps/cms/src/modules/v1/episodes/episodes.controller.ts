@@ -18,6 +18,7 @@ import {
   ApiBearerAuth,
   ApiQuery,
   ApiParam,
+  ApiExcludeEndpoint,
 } from '@nestjs/swagger';
 import { EpisodesService } from './episodes.service';
 import {
@@ -27,11 +28,12 @@ import {
   EpisodeResponseDto,
   PublishStatus,
 } from './dto/episode.dto';
-import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
+import { ConditionalAuthGuard } from '../auth/guards/conditional-auth.guard';
+import { Internal } from '../auth/decorators/internal.decorator';
 
 @ApiTags('Episodes')
-@Controller('episodes')
-@UseGuards(JwtAuthGuard)
+@Controller('v1/episodes')
+@UseGuards(ConditionalAuthGuard)
 @ApiBearerAuth('bearer')
 export class EpisodesController {
   constructor(private readonly episodesService: EpisodesService) {}
@@ -101,6 +103,21 @@ export class EpisodesController {
     return this.episodesService.findOne(id);
   }
 
+  @Get('internal-api/:id')
+  @Internal()
+  @ApiExcludeEndpoint()
+  @ApiOperation({ summary: 'Get episode by ID' })
+  @ApiParam({ name: 'id', description: 'Episode ID' })
+  @ApiResponse({
+    status: 200,
+    description: 'Episode found',
+    type: EpisodeResponseDto,
+  })
+  @ApiResponse({ status: 404, description: 'Episode not found' })
+  findOneForInternal(@Param('id') id: string) {
+    return this.episodesService.findOne(id);
+  }
+
   @Get('slug/:slug')
   @ApiOperation({ summary: 'Get episode by slug' })
   @ApiParam({ name: 'slug', description: 'Episode slug' })
@@ -114,7 +131,9 @@ export class EpisodesController {
     return this.episodesService.findBySlug(slug);
   }
 
-  @Post('batch')
+  @Post('internal-api/batch')
+  @Internal()
+  @ApiExcludeEndpoint()
   @ApiOperation({ summary: 'Get multiple episodes by IDs' })
   @ApiResponse({
     status: 200,
@@ -156,11 +175,9 @@ export class EpisodesController {
   }
 }
 
-
-
 @ApiTags('Tags')
 @Controller('tags')
-@UseGuards(JwtAuthGuard)
+@UseGuards(ConditionalAuthGuard)
 @ApiBearerAuth('bearer')
 export class TagsController {
   constructor(private readonly episodesService: EpisodesService) {}

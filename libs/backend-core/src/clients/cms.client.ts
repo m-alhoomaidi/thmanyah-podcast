@@ -213,7 +213,10 @@ export class CmsClient implements OnModuleDestroy {
    */
   async getEpisode(id: string): Promise<CmsEpisode> {
     try {
-      return await this.makeRequest<CmsEpisode>("GET", `/episodes/${id}`);
+      return await this.makeRequest<CmsEpisode>(
+        "GET",
+        `/api/v1/episodes/internal-api/${id}`
+      );
     } catch (error) {
       this.logger.error(
         `Failed to get episode ${id}`,
@@ -228,7 +231,10 @@ export class CmsClient implements OnModuleDestroy {
    */
   async getPodcast(id: string): Promise<CmsPodcast> {
     try {
-      return await this.makeRequest<CmsPodcast>("GET", `/podcasts/${id}`);
+      return await this.makeRequest<CmsPodcast>(
+        "GET",
+        `/api/v1//podcasts/internal-api/${id}`
+      );
     } catch (error) {
       this.logger.error(
         `Failed to get podcast ${id}`,
@@ -247,7 +253,7 @@ export class CmsClient implements OnModuleDestroy {
 
       const response = await this.makeRequest<CmsBatchEpisodesResponse>(
         "POST",
-        "/episodes/batch",
+        "/api/v1//episodes/internal-api/batch",
         { ids }
       );
 
@@ -270,7 +276,7 @@ export class CmsClient implements OnModuleDestroy {
 
       const response = await this.makeRequest<CmsBatchPodcastsResponse>(
         "POST",
-        "/podcasts/batch",
+        "/api/v1//podcasts/internal-api/batch",
         { ids }
       );
 
@@ -278,98 +284,6 @@ export class CmsClient implements OnModuleDestroy {
     } catch (error) {
       this.logger.error(
         `Failed to get podcasts ${ids.join(", ")}`,
-        error instanceof Error ? error : new Error(String(error))
-      );
-      throw error;
-    }
-  }
-
-  /**
-   * Search episodes in CMS
-   */
-  async searchEpisodes(
-    params: CmsSearchEpisodesParams
-  ): Promise<CmsSearchResult> {
-    try {
-      const searchParams = new URLSearchParams();
-
-      if (params.q) searchParams.append("q", params.q);
-      if (params.lang) searchParams.append("lang", params.lang);
-      if (params.page) searchParams.append("page", params.page.toString());
-      if (params.limit) searchParams.append("limit", params.limit.toString());
-      if (params.status) searchParams.append("status", params.status);
-      if (params.podcastId) searchParams.append("podcastId", params.podcastId);
-
-      const response = await this.makeRequest<CmsSearchResult>(
-        "GET",
-        `/search/episodes?${searchParams.toString()}`
-      );
-
-      return response;
-    } catch (error) {
-      this.logger.error(
-        "Failed to search episodes",
-        error instanceof Error ? error : new Error(String(error))
-      );
-      throw error;
-    }
-  }
-
-  /**
-   * Search podcasts in CMS
-   */
-  async searchPodcasts(
-    params: CmsSearchPodcastsParams
-  ): Promise<CmsSearchResult> {
-    try {
-      const searchParams = new URLSearchParams();
-
-      if (params.q) searchParams.append("q", params.q);
-      if (params.lang) searchParams.append("lang", params.lang);
-      if (params.page) searchParams.append("page", params.page.toString());
-      if (params.limit) searchParams.append("limit", params.limit.toString());
-      if (params.category) searchParams.append("category", params.category);
-      if (params.language) searchParams.append("language", params.language);
-
-      const response = await this.makeRequest<CmsSearchResult>(
-        "GET",
-        `/search/podcasts?${searchParams.toString()}`
-      );
-
-      return response;
-    } catch (error) {
-      this.logger.error(
-        "Failed to search podcasts",
-        error instanceof Error ? error : new Error(String(error))
-      );
-      throw error;
-    }
-  }
-
-  /**
-   * Multilingual search
-   */
-  async searchMultilingual(
-    params: CmsSearchMultilingualParams
-  ): Promise<CmsSearchResult> {
-    try {
-      const searchParams = new URLSearchParams();
-
-      searchParams.append("q", params.q);
-      if (params.preferredLang)
-        searchParams.append("preferredLang", params.preferredLang);
-      if (params.page) searchParams.append("page", params.page.toString());
-      if (params.limit) searchParams.append("limit", params.limit.toString());
-
-      const response = await this.makeRequest<CmsSearchResult>(
-        "GET",
-        `/search/multilingual?${searchParams.toString()}`
-      );
-
-      return response;
-    } catch (error) {
-      this.logger.error(
-        "Failed to search multilingual",
         error instanceof Error ? error : new Error(String(error))
       );
       throw error;

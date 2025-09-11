@@ -3,7 +3,7 @@ import { APP_INTERCEPTOR } from '@nestjs/core';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
 import { ConfigModule } from '@nestjs/config';
-import { PrismaModule } from '@thmanya/backend-core';
+import { LoggerModule, PrismaModule } from '@thmanya/backend-core';
 import { AuthModule } from '../v1/auth/auth.module';
 import { PodcastsModule } from '../v1/podcasts/podcasts.module';
 import { EpisodesModule } from '../v1/episodes/episodes.module';
@@ -12,6 +12,7 @@ import { SearchModule } from '../v1/search/search.module';
 import { HealthController } from '../v1/health/health.controller';
 import { LanguageInterceptor } from '@thmanya/backend-core';
 import { PersonModule } from '../v1/person/person.module';
+import { ImportModule } from '../v1/import/import.module';
 
 @Module({
   imports: [
@@ -23,6 +24,8 @@ import { PersonModule } from '../v1/person/person.module';
     MediaModule,
     SearchModule,
     PersonModule,
+    ImportModule,
+    LoggerModule.forRoot(),
   ],
   controllers: [AppController, HealthController],
   providers: [

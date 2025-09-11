@@ -72,50 +72,59 @@ export class ImportController {
   constructor(private readonly importService: ImportService) {}
 
   @Post('from-url')
-  @ApiOperation({ 
+  @ApiOperation({
     summary: 'Import single episode from external URL',
-    description: 'Import an episode from YouTube, Spotify, or other platforms'
+    description: 'Import an episode from YouTube, Spotify, or other platforms',
   })
   @ApiResponse({ status: 201, description: 'Episode imported successfully' })
   @ApiResponse({ status: 400, description: 'Invalid URL or import failed' })
   async importFromUrl(@Body() importDto: ImportFromUrlDto): Promise<any> {
-    return this.importService.importFromUrl(importDto.url, importDto.podcastId, {
-      seasonId: importDto.seasonId,
-      overrideTitle: importDto.overrideTitle,
-      overrideDescription: importDto.overrideDescription,
-      autoPublish: importDto.autoPublish,
-    });
+    return this.importService.importFromUrl(
+      importDto.url,
+      importDto.podcastId,
+      {
+        seasonId: importDto.seasonId,
+        overrideTitle: importDto.overrideTitle,
+        overrideDescription: importDto.overrideDescription,
+        autoPublish: importDto.autoPublish,
+      },
+    );
   }
 
   @Post('from-playlist')
-  @ApiOperation({ 
+  @ApiOperation({
     summary: 'Import multiple episodes from playlist/channel',
-    description: 'Import episodes from YouTube playlist, Spotify show, or RSS feed'
+    description:
+      'Import episodes from YouTube playlist, Spotify show, or RSS feed',
   })
   @ApiResponse({ status: 201, description: 'Playlist import initiated' })
   @ApiResponse({ status: 400, description: 'Invalid playlist URL' })
   async importFromPlaylist(@Body() importDto: ImportFromPlaylistDto) {
-    return this.importService.importFromPlaylist(importDto.playlistUrl, importDto.podcastId, {
-      seasonId: importDto.seasonId,
-      maxEpisodes: importDto.maxEpisodes,
-      autoPublish: importDto.autoPublish,
-    });
+    return this.importService.importFromPlaylist(
+      importDto.playlistUrl,
+      importDto.podcastId,
+      {
+        seasonId: importDto.seasonId,
+        maxEpisodes: importDto.maxEpisodes,
+        autoPublish: importDto.autoPublish,
+      },
+    );
   }
 
-  @Post('sync-external/:podcastId?')
-  @ApiOperation({ 
+  @Post('sync-external/:podcastId')
+  @ApiOperation({
     summary: 'Sync external episodes with latest metadata',
-    description: 'Update metadata for episodes from external platforms'
+    description: 'Update metadata for episodes from external platforms',
   })
   @ApiResponse({ status: 200, description: 'Sync completed' })
   async syncExternalEpisodes(@Param('podcastId') podcastId?: string) {
     return this.importService.syncExternalEpisodes(podcastId);
   }
 
-  @Get('stats/:podcastId?')
-  @ApiOperation({ 
+  @Get('stats/:podcastId')
+  @ApiOperation({
     summary: 'Get import statistics',
-    description: 'Get statistics about imported content by source'
+    description: 'Get statistics about imported content by source',
   })
   @ApiResponse({ status: 200, description: 'Import statistics' })
   async getImportStats(@Param('podcastId') podcastId?: string) {

@@ -5,6 +5,9 @@ import { ConfigService } from '@nestjs/config';
 import { AuthService } from './auth.service';
 import { AuthController } from './auth.controller';
 import { JwtStrategy } from './strategies/jwt.strategy';
+import { JwtAuthGuard } from './guards/jwt-auth.guard';
+import { InternalGuard } from './guards/internal.guard';
+import { ConditionalAuthGuard } from './guards/conditional-auth.guard';
 
 @Module({
   imports: [
@@ -18,8 +21,14 @@ import { JwtStrategy } from './strategies/jwt.strategy';
     }),
   ],
   controllers: [AuthController],
-  providers: [AuthService, JwtStrategy],
-  exports: [AuthService],
+  providers: [
+    AuthService,
+    JwtStrategy,
+    JwtAuthGuard,
+    InternalGuard,
+    ConditionalAuthGuard,
+  ],
+  exports: [AuthService, JwtAuthGuard, InternalGuard, ConditionalAuthGuard],
 })
 export class AuthModule {}
 

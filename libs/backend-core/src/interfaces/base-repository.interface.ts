@@ -29,10 +29,10 @@ export interface PaginationOptions {
   skip?: number;
 }
 
-export interface SearchOptions {
-  search?: string;
-  filters?: Record<string, any>;
-}
+// export interface SearchOptions {
+//   search?: string;
+//   filters?: Record<string, any>;
+// }
 
 export interface SortOptions {
   field: string;

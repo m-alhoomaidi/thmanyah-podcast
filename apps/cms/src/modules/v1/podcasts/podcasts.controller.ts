@@ -18,14 +18,22 @@ import {
   ApiBearerAuth,
   ApiQuery,
   ApiParam,
+  ApiExcludeEndpoint,
 } from '@nestjs/swagger';
 import { PodcastsService } from './podcasts.service';
-import { CreatePodcastDto, UpdatePodcastDto, CreateSeasonDto, PodcastResponseDto } from './dto/podcast.dto';
+import {
+  CreatePodcastDto,
+  UpdatePodcastDto,
+  CreateSeasonDto,
+  PodcastResponseDto,
+} from './dto/podcast.dto';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
+import { ConditionalAuthGuard } from '../auth/guards/conditional-auth.guard';
+import { Internal } from '../auth/decorators/internal.decorator';
 
 @ApiTags('Podcasts')
 @Controller('podcasts')
-@UseGuards(JwtAuthGuard)
+@UseGuards(ConditionalAuthGuard)
 @ApiBearerAuth('bearer')
 export class PodcastsController {
   constructor(private readonly podcastsService: PodcastsService) {}
@@ -79,6 +87,21 @@ export class PodcastsController {
     return this.podcastsService.findOne(id);
   }
 
+  @Get('internal-api/:id')
+  @Internal()
+  @ApiExcludeEndpoint()
+  @ApiOperation({ summary: 'Get podcast by ID' })
+  @ApiParam({ name: 'id', description: 'Podcast ID' })
+  @ApiResponse({
+    status: 200,
+    description: 'Podcast found',
+    type: PodcastResponseDto,
+  })
+  @ApiResponse({ status: 404, description: 'Podcast not found' })
+  fineOneInternal(@Param('id') id: string) {
+    return this.podcastsService.findOne(id);
+  }
+
   @Get('slug/:slug')
   @ApiOperation({ summary: 'Get podcast by slug' })
   @ApiParam({ name: 'slug', description: 'Podcast slug' })
@@ -92,7 +115,9 @@ export class PodcastsController {
     return this.podcastsService.findBySlug(slug);
   }
 
-  @Post('batch')
+  @Post('internal-api/batch')
+  @Internal()
+  @ApiExcludeEndpoint()
   @ApiOperation({ summary: 'Get multiple podcasts by IDs' })
   @ApiResponse({
     status: 200,
@@ -133,7 +158,6 @@ export class PodcastsController {
     return this.podcastsService.remove(id);
   }
 
-  // Season management endpoints
   @Post(':podcastId/seasons')
   @ApiOperation({ summary: 'Create new season for podcast' })
   @ApiParam({ name: 'podcastId', description: 'Podcast ID' })

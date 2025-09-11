@@ -1,20 +1,18 @@
-import { Injectable, Logger, Inject } from '@nestjs/common';
-import { PrismaService } from '@thmanya/backend-core';
+import { Injectable, Logger } from '@nestjs/common';
 import {
-  SearchIndexRecord,
-  SearchRepository,
-  SearchResult,
-} from './repositories/search.repository.interface';
-import { REPOSITORY_TOKENS } from '@common/constants/repository-tokens';
+  PrismaService,
+  SearchService as BackendSearchService,
+  SearchOptions,
+  SearchResponse,
+  LoggerProvider,
+} from '@thmanya/backend-core';
 
 @Injectable()
 export class SearchService {
-  private readonly logger = new Logger(SearchService.name);
-
   constructor(
     private prisma: PrismaService,
-    @Inject(REPOSITORY_TOKENS.SEARCH_REPOSITORY)
-    private searchRepository: SearchRepository,
+    private backendSearchService: BackendSearchService,
+    private readonly logger: LoggerProvider,
   ) {}
 
   async indexEpisode(episodeId: string): Promise<boolean> {
@@ -35,30 +33,33 @@ export class SearchService {
         },
       });
 
-      if (!episode || episode.deletedAt || episode.status !== 'PUBLISHED') {
-        await this.searchRepository.removeRecordsByDocId(episodeId, 'episode');
-        return true;
+      if (!episode) {
+        return false;
       }
 
-      await this.searchRepository.removeRecordsByDocId(episodeId, 'episode');
+      // Convert to the payload format expected by backend-core
+      const episodePayload = {
+        id: episode.id,
+        podcastId: episode.podcastId as string,
+        status: episode.status,
+        publishAt: episode.publishAt,
+        deletedAt: episode.deletedAt,
+        title: this.extractLocalizedText(episode.title),
+        summary: this.extractLocalizedText(episode.summary),
+        description: this.extractLocalizedText(episode.description),
+        transcript: this.extractLocalizedText(episode.transcript),
+        seasonId: episode.seasonId,
+        tags:
+          episode.tags
+            ?.map((t) => t.tag.name)
+            .filter((name): name is string => typeof name === 'string') || [],
+        people:
+          episode.people
+            ?.map((p) => p.person.name)
+            .filter((name): name is string => typeof name === 'string') || [],
+      };
 
-      const supportedLanguages = ['ar', 'en'];
-      let indexedCount = 0;
-
-      for (const lang of supportedLanguages) {
-        const hasContent = this.hasContentForLanguage(episode, lang);
-
-        if (hasContent) {
-          const searchRecord = this.createEpisodeSearchRecord(episode, lang);
-          await this.searchRepository.insertSearchRecord(searchRecord);
-          indexedCount++;
-        }
-      }
-
-      this.logger.log(
-        `Indexed episode ${episodeId} in ${indexedCount} language(s)`,
-      );
-      return true;
+      return await this.backendSearchService.indexEpisode(episodePayload);
     } catch (error) {
       this.logger.error(`Error indexing episode ${episodeId}:`, error);
       return false;
@@ -74,32 +75,22 @@ export class SearchService {
         where: { id: podcastId },
       });
 
-      if (!podcast || podcast.deletedAt) {
-        await this.searchRepository.removeRecordsByDocId(podcastId, 'podcast');
-        return true;
+      if (!podcast) {
+        return false;
       }
 
-      // Remove existing search records
-      await this.searchRepository.removeRecordsByDocId(podcastId, 'podcast');
+      // Convert to the payload format expected by backend-core
+      const podcastPayload = {
+        id: podcast.id,
+        status: 'published', // Podcasts are considered published by default
+        publishAt: podcast.createdAt, // Use createdAt as publishAt
+        deletedAt: podcast.deletedAt,
+        title: this.extractLocalizedText(podcast.title),
+        description: this.extractLocalizedText(podcast.description),
+        category: podcast.category,
+      };
 
-      // Create search records for each language
-      const supportedLanguages = ['ar', 'en'];
-      let indexedCount = 0;
-
-      for (const lang of supportedLanguages) {
-        const hasContent = this.hasPodcastContentForLanguage(podcast, lang);
-
-        if (hasContent) {
-          const searchRecord = this.createPodcastSearchRecord(podcast, lang);
-          await this.searchRepository.insertSearchRecord(searchRecord);
-          indexedCount++;
-        }
-      }
-
-      this.logger.log(
-        `Indexed podcast ${podcastId} in ${indexedCount} language(s)`,
-      );
-      return true;
+      return await this.backendSearchService.indexPodcast(podcastPayload);
     } catch (error) {
       this.logger.error(`Error indexing podcast ${podcastId}:`, error);
       return false;
@@ -111,16 +102,10 @@ export class SearchService {
    */
   async searchContent(
     query: string,
-    options: {
-      kind?: 'episode' | 'podcast';
-      lang?: string;
-      podcastId?: string;
-      limit?: number;
-      offset?: number;
-    } = {},
-  ): Promise<{ results: SearchResult[]; total: number }> {
+    options: SearchOptions = {},
+  ): Promise<SearchResponse> {
     try {
-      return await this.searchRepository.searchContent(query, options);
+      return await this.backendSearchService.searchContent(query, options);
     } catch (error) {
       this.logger.error('Error searching content:', error);
       return { results: [], total: 0 };
@@ -133,15 +118,10 @@ export class SearchService {
   async searchMultilingual(
     query: string,
     preferredLang = 'ar',
-    options: {
-      kind?: 'episode' | 'podcast';
-      podcastId?: string;
-      limit?: number;
-      offset?: number;
-    } = {},
-  ): Promise<{ results: SearchResult[]; total: number }> {
+    options: SearchOptions = {},
+  ): Promise<SearchResponse> {
     try {
-      return await this.searchRepository.searchMultilingual(
+      return await this.backendSearchService.searchMultilingual(
         query,
         preferredLang,
         options,
@@ -161,100 +141,25 @@ export class SearchService {
     limit = 10,
   ): Promise<string[]> {
     try {
-      return await this.searchRepository.getSuggestions(query, lang, limit);
+      return await this.backendSearchService.getSuggestions(query, lang, limit);
     } catch (error) {
       this.logger.error('Error getting suggestions:', error);
       return [];
     }
   }
 
-  // Private helper methods
+  // Private helper method to extract localized text from JSON fields
+  private extractLocalizedText(
+    jsonField: any,
+  ): Record<string, string> | undefined {
+    if (!jsonField) return undefined;
 
-  private hasContentForLanguage(episode: any, language: string): boolean {
-    const fields = [
-      episode.title,
-      episode.summary,
-      episode.description,
-      episode.transcript,
-    ];
-    
-    return fields.some((field) => {
-      if (!field) return false;
-      if (typeof field === 'object' && field[language]) {
-        const content = field[language];
-        return content && content.trim().length > 0;
-      }
-      return false;
-    });
-  }
+    // If it's already an object with language keys, return as is
+    if (typeof jsonField === 'object' && !Array.isArray(jsonField)) {
+      return jsonField;
+    }
 
-  private hasPodcastContentForLanguage(
-    podcast: any,
-    language: string,
-  ): boolean {
-    const fields = [podcast.title, podcast.description];
-
-    return fields.some((field) => {
-      if (!field) return false;
-      if (typeof field === 'object' && field[language]) {
-        const content = field[language];
-        return content && content.trim().length > 0;
-      }
-      return false;
-    });
-  }
-
-  private createEpisodeSearchRecord(
-    episode: any,
-    lang: string,
-  ): Omit<SearchIndexRecord, 'id' | 'createdAt' | 'updatedAt'> {
-    const extractText = (jsonField: any, language: string): string => {
-      if (!jsonField) return '';
-      if (typeof jsonField === 'object' && jsonField[language]) {
-        return jsonField[language] || '';
-      }
-      return '';
-    };
-
-    return {
-      docId: episode.id,
-      kind: 'episode',
-      lang,
-      titleText: extractText(episode.title, lang),
-      bodyText: [
-        extractText(episode.summary, lang),
-        extractText(episode.description, lang),
-      ]
-        .filter(Boolean)
-        .join(' '),
-      extraText: extractText(episode.transcript, lang),
-      podcastId: episode.podcastId,
-      publishAt: episode.publishAt,
-      status: episode.status,
-    };
-  }
-
-  private createPodcastSearchRecord(
-    podcast: any,
-    lang: string,
-  ): Omit<SearchIndexRecord, 'id' | 'createdAt' | 'updatedAt'> {
-    const extractText = (jsonField: any, language: string): string => {
-      if (!jsonField) return '';
-      if (typeof jsonField === 'object' && jsonField[language]) {
-        return jsonField[language] || '';
-      }
-      return '';
-    };
-
-    return {
-      docId: podcast.id,
-      kind: 'podcast',
-      lang,
-      titleText: extractText(podcast.title, lang),
-      bodyText: extractText(podcast.description, lang),
-      extraText: podcast.category,
-      podcastId: podcast.id,
-      status: 'published',
-    };
+    // If it's a string, return undefined (no localized content)
+    return undefined;
   }
 }

@@ -1,5 +1,5 @@
 import { Injectable, NotFoundException, ConflictException, BadRequestException, Inject } from '@nestjs/common';
-import { PrismaService } from '@thmanya/backend-core';
+import { LoggerProvider, PrismaService } from '@thmanya/backend-core';
 import {
   CreateEpisodeDto,
   UpdateEpisodeDto,
@@ -23,6 +23,8 @@ export class EpisodesService {
     private mediaHelper: MediaHelperService,
     private prisma: PrismaService, // Keep for complex operations until we fully refactor
     private searchService: SearchService,
+
+    private readonly logger: LoggerProvider,
   ) {}
 
   async create(createEpisodeDto: CreateEpisodeDto) {
@@ -35,14 +37,6 @@ export class EpisodesService {
       throw new ConflictException('Episode with this slug already exists');
     }
 
-    // Validate media configuration
-    const mediaValidation =
-      this.mediaHelper.validateEpisodeMedia(createEpisodeDto);
-    // if (!mediaValidation.isValid) {
-    //   throw new BadRequestException(`Media validation failed: ${mediaValidation.errors.join(', ')}`);
-    // }
-
-    // Validate podcast exists if provided
     if (createEpisodeDto.podcastId) {
       const podcast = await this.prisma.podcast.findUnique({
         where: { id: createEpisodeDto.podcastId },
@@ -52,7 +46,6 @@ export class EpisodesService {
       }
     }
 
-    // Validate season exists if provided
     if (createEpisodeDto.seasonId) {
       const season = await this.prisma.season.findUnique({
         where: { id: createEpisodeDto.seasonId },
@@ -64,7 +57,6 @@ export class EpisodesService {
 
     const { people, tags, ...episodeData } = createEpisodeDto;
 
-    // Extract external metadata if needed
     if (
       episodeData.mediaSourceType !== MediaSourceType.INTERNAL &&
       episodeData.externalUrl
@@ -82,7 +74,6 @@ export class EpisodesService {
 
     const episode = await this.episodeRepository.create(episodeData);
 
-    // Handle people associations
     if (people && people.length > 0) {
       for (const person of people) {
         await this.episodeRepository.addPersonToEpisode(
@@ -100,17 +91,14 @@ export class EpisodesService {
       }
     }
 
-    // Index in search if published
-    if (episode.status === 'PUBLISHED') {
-      try {
-        await this.searchService.indexEpisode(episode.id);
-      } catch (error) {
-        // Log error but don't fail the episode creation
-        console.error(
-          `Failed to index episode ${episode.id} in search:`,
-          error,
-        );
-      }
+    //TODO enhance this once convert the status to published
+    try {
+      await this.searchService.indexEpisode(episode.id);
+    } catch (error) {
+      this.logger.error(
+        `Failed to index episode ${episode.id} in search:`,
+        error,
+      );
     }
 
     return this.findOne(episode.id);

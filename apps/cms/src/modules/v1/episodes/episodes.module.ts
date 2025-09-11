@@ -5,12 +5,13 @@ import { MediaHelperService } from '@v1/media/services/media-helper.service';
 import { PrismaModule } from '@thmanya/backend-core';
 import { MediaModule } from '@v1/media/media.module';
 import { SearchModule } from '@v1/search/search.module';
+import { AuthModule } from '@v1/auth/auth.module';
 import { PrismaEpisodeRepository } from './repositories/episode.repository';
 import { PrismaTagRepository } from '@v1/tags/repositories/tag.repository';
 import { REPOSITORY_TOKENS } from '@common/constants/repository-tokens';
 
 @Module({
-  imports: [MediaModule, PrismaModule, SearchModule],
+  imports: [MediaModule, PrismaModule, SearchModule, AuthModule],
   controllers: [EpisodesController, TagsController],
   providers: [
     EpisodesService,
