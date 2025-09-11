@@ -83,6 +83,26 @@ docker-compose down
 docker-compose up --build -d
 ```
 
+## 🧪 Testing
+
+### Run Unit Tests
+```bash
+# CMS Service
+cd apps/cms && npm test
+
+# Discovery Service
+cd apps/discovery && npm test
+
+# Specific test file
+npm test -- --testPathPattern=app.service.spec.ts
+```
+
+### CI/CD Pipeline
+- **Triggers**: Push/PR to `main` branch
+- **Tests**: Unit tests for both services
+- **Linting**: Code quality checks
+- **Coverage**: Test coverage reports
+
 ---
 
 ## 📝 Environment Variables

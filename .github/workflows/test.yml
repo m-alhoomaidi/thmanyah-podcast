@@ -1,0 +1,103 @@
+name: Test Suite
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  test:
+    name: Run Tests
+    runs-on: ubuntu-latest
+
+    strategy:
+      matrix:
+        node-version: [20.x]
+
+    services:
+      postgres:
+        image: postgres:15-alpine
+        env:
+          POSTGRES_PASSWORD: test_password
+          POSTGRES_USER: test_user
+          POSTGRES_DB: test_db
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+        ports:
+          - 5432:5432
+
+      redis:
+        image: redis:7-alpine
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+        ports:
+          - 6379:6379
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node-version }}
+          cache: "npm"
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v2
+        with:
+          version: latest
+
+      - name: Install root dependencies
+        run: npm install -g yarn
+
+      - name: Build backend-core
+        run: |
+          cd libs/backend-core
+          yarn install --frozen-lockfile
+          yarn build
+
+      - name: Install CMS dependencies
+        run: |
+          cd apps/cms
+          pnpm install --no-frozen-lockfile
+
+      - name: Install Discovery dependencies
+        run: |
+          cd apps/discovery
+          pnpm install --no-frozen-lockfile
+
+      - name: Run CMS tests
+        run: |
+          cd apps/cms
+          npm test -- --coverage --passWithNoTests
+        env:
+          DATABASE_URL: postgresql://test_user:test_password@localhost:5432/test_db
+          JWT_SECRET: test-secret
+          REDIS_HOST: localhost
+          REDIS_PORT: 6379
+          ELASTICSEARCH_URL: ""
+
+      - name: Run Discovery tests
+        run: |
+          cd apps/discovery
+          npm test -- --coverage --passWithNoTests
+        env:
+          DATABASE_URL: postgresql://test_user:test_password@localhost:5432/test_db
+          CMS_BASE_URL: http://localhost:3000
+          REDIS_HOST: localhost
+          REDIS_PORT: 6379
+
+      - name: Upload coverage to Codecov
+        uses: codecov/codecov-action@v3
+        with:
+          directory: ./apps/
+          flags: unittests
+          name: codecov-umbrella
+          fail_ci_if_error: false
