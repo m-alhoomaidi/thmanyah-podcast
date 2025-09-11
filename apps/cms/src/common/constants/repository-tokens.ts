@@ -1,4 +1,3 @@
-// Repository DI tokens
 export const REPOSITORY_TOKENS = {
   PODCAST_REPOSITORY: 'PodcastRepository',
   EPISODE_REPOSITORY: 'EpisodeRepository',

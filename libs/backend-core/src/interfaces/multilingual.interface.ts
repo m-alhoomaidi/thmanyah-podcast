@@ -1,25 +1,16 @@
 import { ApiProperty } from "@nestjs/swagger";
 import { IsOptional, IsString } from "class-validator";
 
-/**
- * Interface for multilingual content supporting Arabic and English
- */
 export interface MultilingualContent {
   ar: string;
   en: string;
 }
 
-/**
- * Optional multilingual content interface
- */
 export interface OptionalMultilingualContent {
   ar?: string;
   en?: string;
 }
 
-/**
- * DTO class for multilingual content validation
- */
 export class MultilingualContentDto implements MultilingualContent {
   @ApiProperty({
     description: "Content in Arabic",
@@ -36,9 +27,6 @@ export class MultilingualContentDto implements MultilingualContent {
   en: string;
 }
 
-/**
- * Optional multilingual content DTO
- */
 export class OptionalMultilingualContentDto {
   @ApiProperty({
     description: "Content in Arabic (optional)",
@@ -59,9 +47,6 @@ export class OptionalMultilingualContentDto {
   en?: string;
 }
 
-/**
- * Validates that at least one language is provided
- */
 export function validateMultilingualContent(content: any): boolean {
   if (!content || typeof content !== "object") {
     return false;
@@ -69,9 +54,6 @@ export function validateMultilingualContent(content: any): boolean {
   return !!(content.ar || content.en);
 }
 
-/**
- * Creates a multilingual content object with fallback
- */
 export function createMultilingualContent(
   ar?: string,
   en?: string,
@@ -87,9 +69,7 @@ export function createMultilingualContent(
   };
 }
 
-/**
- * Gets content for specific language with fallback
- */
+
 export function getMultilingualContent(
   content: MultilingualContent | OptionalMultilingualContent | null,
   language: string = "en",

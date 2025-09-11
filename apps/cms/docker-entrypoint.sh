@@ -3,7 +3,6 @@ set -e
 
 echo "🚀 Starting CMS initialization..."
 
-# Wait for PostgreSQL to be ready
 echo "⏳ Waiting for PostgreSQL..."
 max_attempts=30
 attempt=0
@@ -24,11 +23,9 @@ if [ $attempt -eq $max_attempts ]; then
   exit 1
 fi
 
-# Generate Prisma client
 echo "🔧 Generating Prisma client..."
 pnpm db:generate
 
-# Run database migrations
 echo "📦 Running database migrations..."
 pnpm prisma migrate deploy
 

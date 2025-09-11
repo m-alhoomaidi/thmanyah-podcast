@@ -60,9 +60,6 @@ export class PrismaService
     }
   }
 
-  /**
-   * Health check for database connection
-   */
   async isHealthy(): Promise<boolean> {
     try {
       await this.$queryRaw`SELECT 1`;

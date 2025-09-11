@@ -67,12 +67,8 @@ export class CachedSearchService {
     );
   }
 
-  /**
-   * Invalidate search caches for a specific query or all searches
-   */
   async invalidateSearchCache(query?: string) {
     if (query) {
-      // Invalidate specific query
       const pattern = `search:*${query}*`;
       await this.cacheService.invalidatePattern(pattern);
     } else {
@@ -81,9 +77,6 @@ export class CachedSearchService {
     }
   }
 
-  /**
-   * Get search cache statistics
-   */
   async getSearchCacheStats() {
     const stats = await this.cacheService.getStats();
     const searchKeys = await this.cacheService.getClient().keys("search:*");

@@ -120,9 +120,6 @@ export class PerformanceService {
     };
   }
 
-  /**
-   * Health check based on performance metrics
-   */
   async getHealthStatus(service: string) {
     const metrics = await this.getMetrics(service);
     const isDbHealthy = await this.prismaService.isHealthy();
@@ -164,16 +161,6 @@ export class PerformanceService {
       },
       issues: this.identifyIssues(metrics),
     };
-  }
-
-  /**
-   * Reset performance counters
-   */
-  resetCounters() {
-    this.queryTimes = [];
-    this.cacheHits = 0;
-    this.cacheMisses = 0;
-    this.logger.log("Performance counters reset");
   }
 
   private calculateQueryStats() {
