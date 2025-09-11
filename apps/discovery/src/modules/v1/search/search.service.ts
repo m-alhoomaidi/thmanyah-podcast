@@ -1,11 +1,10 @@
 import { Injectable } from '@nestjs/common';
-import { CachedSearchService } from '@thmanya/backend-core';
-
+import { SearchService as BackendSearchService } from '@thmanya/backend-core';
 @Injectable()
 export class SearchService {
-  constructor(private cachedSearchService: CachedSearchService) {}
+  constructor(private backendSearchService: BackendSearchService) {}
 
   async search({ q, page, limit }) {
-    return this.cachedSearchService.search({ q, page, limit });
+    return this.backendSearchService.search({ q, page, limit });
   }
 }

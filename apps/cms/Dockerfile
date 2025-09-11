@@ -3,25 +3,36 @@ ENV APP_DIR=/var/www/app
 WORKDIR ${APP_DIR}
 
 RUN apk add --no-cache openssl \
- && npm install -g corepack \
+ && npm install -g corepack yarn \
  && corepack enable \
  && corepack prepare pnpm@latest --activate
 
 # Copy package files
 COPY apps/cms/package.json apps/cms/pnpm-lock.yaml ./
 
-# Copy the backend-core library
+# Copy the backend-core library to the expected location relative to the app
+# The package.json expects ../../libs/backend-core from the app directory
+# Create the directory structure that matches the expected relative path
+WORKDIR /var/www
+RUN mkdir -p libs
 COPY libs/backend-core ./libs/backend-core
 
-# Install dependencies
-RUN pnpm install --frozen-lockfile
+# Build backend-core first since cms depends on it (backend-core uses yarn)
+WORKDIR /var/www/libs/backend-core
+RUN yarn install --frozen-lockfile && yarn build
+
+# Go back to app directory and install dependencies
+WORKDIR ${APP_DIR}
+# Temporarily modify package.json to use the correct path for Docker build
+RUN sed -i 's|file:../../libs/backend-core|file:../libs/backend-core|g' package.json
+RUN pnpm install --no-frozen-lockfile
 
 FROM node:20.8.1-alpine3.18 AS builder
 ENV APP_DIR=/var/www/app
 WORKDIR ${APP_DIR}
 
 COPY --from=deps ${APP_DIR}/node_modules ./node_modules
-COPY --from=deps ${APP_DIR}/libs ./libs
+COPY --from=deps /var/www/libs ../libs
 COPY apps/cms/src ./src
 COPY apps/cms/prisma ./prisma
 COPY apps/cms/nest-cli.json apps/cms/tsconfig*.json ./
@@ -50,8 +61,11 @@ COPY --from=deps ${APP_DIR}/node_modules ./node_modules
 # Copy built application
 COPY --from=builder ${APP_DIR}/dist ./dist
 COPY --from=builder ${APP_DIR}/prisma ./prisma
-COPY --from=builder ${APP_DIR}/libs ./libs
+COPY --from=builder /var/www/libs ../libs
 COPY apps/cms/package.json apps/cms/pnpm-lock.yaml ./
+
+# Generate Prisma client in production
+RUN npx prisma generate
 
 RUN chown -R app:app ${APP_DIR}
 

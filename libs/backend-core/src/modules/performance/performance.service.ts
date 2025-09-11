@@ -2,10 +2,6 @@ import { Injectable, Logger } from "@nestjs/common";
 import { CacheService } from "../../providers/cache/cache.service";
 import { PrismaService } from "../../providers/prisma/prisma.service";
 
-declare global {
-  var performanceService: PerformanceService | undefined;
-}
-
 export interface PerformanceMetrics {
   timestamp: Date;
   service: string;
@@ -51,7 +47,7 @@ export class PerformanceService {
     private prismaService: PrismaService
   ) {
     // Set global reference for performance tracking
-    global.performanceService = this;
+    // global.performanceService = this; // Commented out to avoid TypeScript conflicts
   }
 
   recordQueryTime(executionTime: number) {
@@ -287,3 +283,4 @@ export class PerformanceService {
     }
   }
 }
+

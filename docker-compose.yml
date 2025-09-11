@@ -1,5 +1,3 @@
-version: "3.8"
-
 services:
   # PostgreSQL Database
   postgres:
@@ -10,7 +8,7 @@ services:
       POSTGRES_PASSWORD: thmanya_password
       POSTGRES_DB: thmanya_podcast
     ports:
-      - "5432:5432"
+      - "5436:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
     networks:
@@ -27,7 +25,7 @@ services:
     container_name: thmanya-redis
     command: redis-server --appendonly yes --maxmemory 256mb --maxmemory-policy allkeys-lru
     ports:
-      - "6379:6379"
+      - "6380:6379"
     volumes:
       - redis_data:/data
     networks:
@@ -45,17 +43,28 @@ services:
       dockerfile: apps/cms/Dockerfile
     container_name: thmanya-cms
     environment:
+      # Database Configuration
       DATABASE_URL: "postgresql://thmanya_user:thmanya_password@postgres:5432/thmanya_podcast?schema=public&connection_limit=20&pool_timeout=20"
+      
+      # JWT Configuration
       JWT_SECRET: "thmanya-super-secret-jwt-key-for-development"
+      JWT_EXPIRES_IN: "24h"
+      
+      # Application Configuration
       PORT: 3000
       NODE_ENV: "production"
+      
+      # Redis Configuration
       REDIS_HOST: "redis"
       REDIS_PORT: 6379
       REDIS_PASSWORD: ""
       REDIS_DB: 0
       REDIS_KEY_PREFIX: "cms:"
+      
+      # Elasticsearch Configuration (optional for search functionality)
+      ELASTICSEARCH_URL: ""
     ports:
-      - "3000:3000"
+      - "3100:3000"
     depends_on:
       postgres:
         condition: service_healthy
@@ -64,6 +73,12 @@ services:
     networks:
       - thmanya-network
     restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:3000/api/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
 
   # Discovery Service
   discovery:
@@ -72,24 +87,46 @@ services:
       dockerfile: apps/discovery/Dockerfile
     container_name: thmanya-discovery
     environment:
+      # Database Configuration
       DATABASE_URL: "postgresql://thmanya_user:thmanya_password@postgres:5432/thmanya_podcast?schema=public&connection_limit=20&pool_timeout=20"
+      
+      # Application Configuration
       PORT: 3001
       NODE_ENV: "production"
+      
+      # Redis Configuration
       REDIS_HOST: "redis"
       REDIS_PORT: 6379
       REDIS_PASSWORD: ""
       REDIS_DB: 1
       REDIS_KEY_PREFIX: "discovery:"
+      
+      # CMS Client Configuration
+      CMS_BASE_URL: "http://cms:3000"
+      CMS_TIMEOUT: "10000"
+      CMS_RETRIES: "3"
+      CMS_RETRY_DELAY: "1000"
+      
+      # CORS Configuration
+      CORS_ORIGINS: "http://localhost:3000,http://cms:3000"
     ports:
-      - "3001:3001"
+      - "3101:3001"
     depends_on:
       postgres:
         condition: service_healthy
       redis:
         condition: service_healthy
+      cms:
+        condition: service_healthy
     networks:
       - thmanya-network
     restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:3001/api/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
 
 volumes:
   postgres_data:
