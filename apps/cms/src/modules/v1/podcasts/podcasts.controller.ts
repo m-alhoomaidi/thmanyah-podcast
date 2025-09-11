@@ -26,6 +26,9 @@ import {
   UpdatePodcastDto,
   CreateSeasonDto,
   PodcastResponseDto,
+  PaginatedPodcastResponseDto,
+  SeasonResponseDto,
+  PaginatedSeasonResponseDto,
 } from './dto/podcast.dto';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { ConditionalAuthGuard } from '../auth/guards/conditional-auth.guard';
@@ -64,7 +67,11 @@ export class PodcastsController {
     example: 'Technology',
   })
   @ApiQuery({ name: 'language', required: false, type: String, example: 'ar' })
-  @ApiResponse({ status: 200, description: 'Podcasts retrieved successfully' })
+  @ApiResponse({
+    status: 200,
+    description: 'Podcasts retrieved successfully',
+    type: PaginatedPodcastResponseDto,
+  })
   findAll(
     @Query('page', new DefaultValuePipe(1), ParseIntPipe) page: number,
     @Query('limit', new DefaultValuePipe(10), ParseIntPipe) limit: number,
@@ -176,7 +183,11 @@ export class PodcastsController {
   @Get(':podcastId/seasons')
   @ApiOperation({ summary: 'Get all seasons for podcast' })
   @ApiParam({ name: 'podcastId', description: 'Podcast ID' })
-  @ApiResponse({ status: 200, description: 'Seasons retrieved successfully' })
+  @ApiResponse({
+    status: 200,
+    description: 'Seasons retrieved successfully',
+    type: PaginatedSeasonResponseDto,
+  })
   getSeasons(@Param('podcastId') podcastId: string) {
     return this.podcastsService.getSeasons(podcastId);
   }
