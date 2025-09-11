@@ -35,6 +35,12 @@ export interface UpdatePodcastData {
 
 export interface PodcastRepository
   extends BaseRepository<PodcastEntity, CreatePodcastData, UpdatePodcastData> {
+  findMany(options: {
+    where?: any;
+    skip?: number;
+    take?: number;
+    orderBy?: any;
+  }): Promise<PodcastEntity[]>;
   findByIds(ids: string[]): Promise<PodcastEntity[]>;
   findBySlug(
     slug: string,
@@ -64,4 +70,6 @@ export interface PodcastRepository
     id: string,
     includeDeleted?: boolean,
   ): Promise<PodcastEntity | null>;
+  getSeasons?(podcastId: string): Promise<any[]>;
+  createSeason?(podcastId: string, data: any): Promise<any>;
 }

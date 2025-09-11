@@ -2,13 +2,19 @@ import { Injectable, UnauthorizedException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { PassportStrategy } from '@nestjs/passport';
 import { ExtractJwt, Strategy } from 'passport-jwt';
-import { PrismaService } from '@thmanya/backend-core';
+import { PrismaService, CacheService } from '@thmanya/backend-core';
 
 @Injectable()
 export class JwtStrategy extends PassportStrategy(Strategy) {
+  private readonly CACHE_TTL = 300; // 5 minutes
+  private readonly CACHE_KEYS = {
+    JWT_USER: (userId: string) => `jwt:user:${userId}`,
+  };
+
   constructor(
     private configService: ConfigService,
     private prisma: PrismaService,
+    private cacheService: CacheService,
   ) {
     super({
       jwtFromRequest: ExtractJwt.fromAuthHeaderAsBearerToken(),
@@ -18,9 +24,18 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
   }
 
   async validate(payload: any) {
-    const user = await this.prisma.adminUser.findUnique({
-      where: { id: payload.sub },
-    });
+    const userId = payload.sub;
+    const cacheKey = this.CACHE_KEYS.JWT_USER(userId);
+    
+    const user = await this.cacheService.getOrSet(
+      cacheKey,
+      async () => {
+        return this.prisma.adminUser.findUnique({
+          where: { id: userId },
+        });
+      },
+      this.CACHE_TTL,
+    );
 
     if (!user || !user.isActive) {
       throw new UnauthorizedException();

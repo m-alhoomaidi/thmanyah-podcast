@@ -31,10 +31,12 @@ export class PrismaEpisodeRepository implements EpisodeRepository {
       createData.season = { connect: { id: seasonId } };
     }
 
-    return this.prisma.episode.create({
+    const episode = await this.prisma.episode.create({
       data: createData,
       include: this.getDefaultInclude(),
     });
+
+    return episode;
   }
 
   async findById(
@@ -218,12 +220,12 @@ export class PrismaEpisodeRepository implements EpisodeRepository {
 
     if (searchOptions.search) {
       where.OR = [
-        { title: { contains: searchOptions.search, mode: 'insensitive' } },
-        { summary: { contains: searchOptions.search, mode: 'insensitive' } },
+        { title: { string_contains: searchOptions.search } },
+        { summary: { string_contains: searchOptions.search } },
         {
-          description: { contains: searchOptions.search, mode: 'insensitive' },
+          description: { string_contains: searchOptions.search },
         },
-        { transcript: { contains: searchOptions.search, mode: 'insensitive' } },
+        { transcript: { string_contains: searchOptions.search } },
       ];
     }
 
@@ -350,4 +352,5 @@ export class PrismaEpisodeRepository implements EpisodeRepository {
       },
     };
   }
+
 }

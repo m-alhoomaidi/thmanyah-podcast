@@ -88,7 +88,7 @@ export class PrismaPersonRepository implements PersonRepository {
   }> {
     return this.findAll({
       ...options,
-      where: { role: { equals: role, mode: 'insensitive' } },
+      where: { role: { equals: role } },
     });
   }
 
@@ -105,7 +105,9 @@ export class PrismaPersonRepository implements PersonRepository {
     return this.findAll({
       ...options,
       where: {
-        name: { contains: searchTerm, mode: 'insensitive' },
+        name: {
+          string_contains: searchTerm,
+        },
       },
     });
   }

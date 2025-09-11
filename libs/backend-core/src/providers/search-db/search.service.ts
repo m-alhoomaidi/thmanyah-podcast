@@ -4,6 +4,7 @@ import {
   SearchOptions,
   SearchResponse,
   SearchIndexRecord,
+  SearchParams,
 } from "./types/search.types";
 import {
   EpisodePayload,
@@ -11,7 +12,6 @@ import {
   LocalizedText,
 } from "./types/payloads";
 
-type SearchParams = { q: string; page: number; limit: number };
 
 @Injectable()
 export class SearchService {
@@ -174,6 +174,8 @@ export class SearchService {
   async removePodcast(podcastId: string): Promise<void> {
     await this.searchRepository.removeRecordsByPodcastId(podcastId);
   }
+
+
 
   private hasContentForLanguage(
     episode: EpisodePayload,

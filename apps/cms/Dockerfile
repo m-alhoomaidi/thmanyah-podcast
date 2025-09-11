@@ -1,25 +1,65 @@
-FROM node:18-alpine
+FROM node:20.8.1-alpine3.18 AS deps
+ENV APP_DIR=/var/www/app
+WORKDIR ${APP_DIR}
 
-WORKDIR /app
+RUN apk add --no-cache openssl \
+ && npm install -g corepack \
+ && corepack enable \
+ && corepack prepare pnpm@latest --activate
 
 # Copy package files
-COPY package.json yarn.lock ./
+COPY apps/cms/package.json apps/cms/pnpm-lock.yaml ./
+
+# Copy the backend-core library
+COPY libs/backend-core ./libs/backend-core
 
 # Install dependencies
-RUN yarn install --frozen-lockfile
+RUN pnpm install --frozen-lockfile
 
-# Copy source code
-COPY . .
+FROM node:20.8.1-alpine3.18 AS builder
+ENV APP_DIR=/var/www/app
+WORKDIR ${APP_DIR}
 
-# Generate Prisma client
-RUN npx prisma generate
+COPY --from=deps ${APP_DIR}/node_modules ./node_modules
+COPY --from=deps ${APP_DIR}/libs ./libs
+COPY apps/cms/src ./src
+COPY apps/cms/prisma ./prisma
+COPY apps/cms/nest-cli.json apps/cms/tsconfig*.json ./
+COPY apps/cms/package.json apps/cms/pnpm-lock.yaml ./
 
-# Build the application
-RUN yarn build
+RUN apk add --no-cache curl bash \
+ && npm install -g corepack \
+ && corepack enable \
+ && corepack prepare pnpm@latest --activate \
+ && npx prisma generate \
+ && pnpm build
 
-# Expose port
+FROM node:20.8.1-alpine3.18 AS runtime
+ENV APP_DIR=/var/www/app
+WORKDIR ${APP_DIR}
+
+RUN addgroup -S app && adduser -S app -G app \
+ && apk add --no-cache openssl curl bash \
+ && npm install -g corepack \
+ && corepack enable \
+ && corepack prepare pnpm@latest --activate
+
+# Copy production dependencies
+COPY --from=deps ${APP_DIR}/node_modules ./node_modules
+
+# Copy built application
+COPY --from=builder ${APP_DIR}/dist ./dist
+COPY --from=builder ${APP_DIR}/prisma ./prisma
+COPY --from=builder ${APP_DIR}/libs ./libs
+COPY apps/cms/package.json apps/cms/pnpm-lock.yaml ./
+
+RUN chown -R app:app ${APP_DIR}
+
+USER app
 EXPOSE 3000
 
-# Start the application
-CMD ["yarn", "start:prod"]
+# Health check
+HEALTHCHECK --interval=30s --timeout=10s --start-period=5s --retries=3 \
+  CMD curl -f http://localhost:3000/api/health || exit 1
 
+CMD ["pnpm", "start:prod"]

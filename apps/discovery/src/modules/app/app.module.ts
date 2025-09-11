@@ -3,10 +3,9 @@ import { ConfigModule } from '@nestjs/config';
 import { AppController } from './app.controller';
 import { CmsModule } from '../../providers/cms/cms.module';
 import cmsConfig from '../../configs/cms.config';
-import { LoggerModule, PrismaModule } from '@thmanya/backend-core';
+import { LoggerModule, PrismaModule, CacheModule } from '@thmanya/backend-core';
 import { AppService } from './app.service';
 import { SearchModule } from '../v1/search/search.module';
-
 
 @Module({
   imports: [
@@ -15,6 +14,7 @@ import { SearchModule } from '../v1/search/search.module';
       load: [cmsConfig],
     }),
     PrismaModule,
+    CacheModule,
     CmsModule,
     SearchModule,
 
