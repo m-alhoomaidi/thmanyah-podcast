@@ -47,7 +47,7 @@ export interface SearchParams {
 export interface SearchRepository {
   // Index operations
   insertSearchRecord(
-    record: Omit<SearchIndexRecord, 'id' | 'createdAt' | 'updatedAt'>,
+    record: Omit<SearchIndexRecord, "id" | "createdAt" | "updatedAt">
   ): Promise<void>;
 
   removeRecordsByDocId(docId: string, kind?: string): Promise<void>;
@@ -57,20 +57,8 @@ export interface SearchRepository {
   // Search operations
   searchContent(
     query: string,
-    options?: SearchOptions,
+    options?: SearchOptions
   ): Promise<SearchResponse>;
-
-  searchMultilingual(
-    query: string,
-    preferredLang?: string,
-    options?: SearchOptions,
-  ): Promise<SearchResponse>;
-
-  getSuggestions(
-    query: string,
-    lang?: string,
-    limit?: number,
-  ): Promise<string[]>;
 
   // Utility operations
   getRecordsByDocId(docId: string, kind?: string): Promise<SearchIndexRecord[]>;

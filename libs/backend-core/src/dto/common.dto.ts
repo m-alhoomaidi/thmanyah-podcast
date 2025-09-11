@@ -11,9 +11,6 @@ import {
 } from "class-validator";
 import { SortOrder } from "../enums/common.enums";
 
-/**
- * Common DTOs used across CMS and Discovery services
- */
 
 export class PaginationQueryDto {
   @ApiPropertyOptional({

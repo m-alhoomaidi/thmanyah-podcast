@@ -1,4 +1,3 @@
-// prisma/schema.prisma
 
 generator client {
   provider = "prisma-client-js"
@@ -111,11 +110,9 @@ model Episode {
   
   transcript  Json?  @map("transcript") // plain text transcript
   
-  // External platform metadata
   externalId       String? @map("external_id")  
   platformMetadata Json?   @map("platform_metadata") 
 
-  // joins
   people EpisodePerson[] 
   tags   EpisodeTag[]
 
@@ -123,7 +120,6 @@ model Episode {
   updatedAt DateTime  @updatedAt
   deletedAt DateTime?
 
-  // Helpful indexes for read paths
   @@index([status, publishAt])
   @@index([podcastId, seasonId, status, publishAt])
   @@index([title])

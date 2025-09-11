@@ -12,9 +12,6 @@ export class CmsService {
 
   constructor(private readonly cmsClient: CmsClient) {}
 
-  /**
-   * Get full episode data from CMS
-   */
   async getEpisode(id: string): Promise<CmsEpisode | null> {
     try {
       this.logger.debug(`Fetching episode ${id} from CMS`);
@@ -25,9 +22,6 @@ export class CmsService {
     }
   }
 
-  /**
-   * Get full podcast data from CMS
-   */
   async getPodcast(id: string): Promise<CmsPodcast | null> {
     try {
       this.logger.debug(`Fetching podcast ${id} from CMS`);
@@ -38,9 +32,6 @@ export class CmsService {
     }
   }
 
-  /**
-   * Get multiple episodes from CMS
-   */
   async getEpisodes(ids: string[]): Promise<CmsEpisode[]> {
     try {
       if (!ids || ids.length === 0) return [];
@@ -53,9 +44,6 @@ export class CmsService {
     }
   }
 
-  /**
-   * Get multiple podcasts from CMS
-   */
   async getPodcasts(ids: string[]): Promise<CmsPodcast[]> {
     try {
       if (!ids || ids.length === 0) return [];
@@ -68,9 +56,6 @@ export class CmsService {
     }
   }
 
-  /**
-   * Health check for CMS
-   */
   async healthCheck(): Promise<{ status: string; timestamp: string } | null> {
     try {
       return await this.cmsClient.healthCheck();

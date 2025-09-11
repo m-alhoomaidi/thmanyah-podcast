@@ -132,7 +132,6 @@ export class CacheService {
       const info = await this.redisClient.info("memory");
       const keys = await this.redisClient.getClient().dbsize();
 
-      // Parse memory info
       const memoryMatch = info.match(/used_memory_human:([^\r\n]+)/);
       const memory = memoryMatch ? memoryMatch[1] : "unknown";
 

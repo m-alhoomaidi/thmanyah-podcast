@@ -236,9 +236,7 @@ export class EpisodesService {
       }
     }
 
-    // Handle tag associations update
     if (tags !== undefined) {
-      // Remove existing associations
       await this.prisma.episodeTag.deleteMany({
         where: { episodeId: id },
       });
@@ -251,14 +249,11 @@ export class EpisodesService {
       }
     }
 
-    // Invalidate related caches
     await this.invalidateEpisodeCaches(episode.id, episode.seasonId);
 
-    // Re-index in search (always reindex on update to handle status changes)
     try {
       await this.searchService.indexEpisode(id);
     } catch (error) {
-      // Log error but don't fail the episode update
       console.error(`Failed to reindex episode ${id} in search:`, error);
     }
 

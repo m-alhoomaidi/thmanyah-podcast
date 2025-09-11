@@ -50,9 +50,6 @@ export class RedisClient implements OnModuleDestroy {
     });
   }
 
-  /**
-   * Connect to Redis
-   */
   async connect(): Promise<void> {
     try {
       await this.redis.connect();
@@ -63,9 +60,6 @@ export class RedisClient implements OnModuleDestroy {
     }
   }
 
-  /**
-   * Disconnect from Redis
-   */
   async disconnect(): Promise<void> {
     try {
       await this.redis.disconnect();
@@ -76,9 +70,6 @@ export class RedisClient implements OnModuleDestroy {
     }
   }
 
-  /**
-   * Get Redis client instance
-   */
   getClient(): Redis {
     return this.redis;
   }

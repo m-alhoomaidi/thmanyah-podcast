@@ -66,9 +66,6 @@ export class SearchService {
     }
   }
 
-  /**
-   * Index a podcast in PostgreSQL search
-   */
   async indexPodcast(podcastId: string): Promise<boolean> {
     try {
       const podcast = await this.prisma.podcast.findUnique({
@@ -97,9 +94,6 @@ export class SearchService {
     }
   }
 
-  /**
-   * Search content using PostgreSQL full-text search
-   */
   async searchContent(
     query: string,
     options: SearchOptions = {},
@@ -112,49 +106,11 @@ export class SearchService {
     }
   }
 
-  /**
-   * Search with language preference (multilingual)
-   */
-  async searchMultilingual(
-    query: string,
-    preferredLang = 'ar',
-    options: SearchOptions = {},
-  ): Promise<SearchResponse> {
-    try {
-      return await this.backendSearchService.searchMultilingual(
-        query,
-        preferredLang,
-        options,
-      );
-    } catch (error) {
-      this.logger.error('Error in multilingual search:', error);
-      return { results: [], total: 0 };
-    }
-  }
-
-  /**
-   * Get search suggestions/autocomplete
-   */
-  async getSuggestions(
-    query: string,
-    lang?: string,
-    limit = 10,
-  ): Promise<string[]> {
-    try {
-      return await this.backendSearchService.getSuggestions(query, lang, limit);
-    } catch (error) {
-      this.logger.error('Error getting suggestions:', error);
-      return [];
-    }
-  }
-
-  // Private helper method to extract localized text from JSON fields
   private extractLocalizedText(
     jsonField: any,
   ): Record<string, string> | undefined {
     if (!jsonField) return undefined;
 
-    // If it's already an object with language keys, return as is
     if (typeof jsonField === 'object' && !Array.isArray(jsonField)) {
       return jsonField;
     }

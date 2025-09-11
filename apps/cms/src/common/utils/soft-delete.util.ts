@@ -1,10 +1,3 @@
-/**
- * Utility functions for handling soft delete operations
- */
-
-/**
- * Builds a where clause that excludes soft deleted records by default
- */
 export function buildWhereClause(where: any = {}, includeDeleted = false): any {
   if (includeDeleted) {
     return where;
@@ -16,9 +9,6 @@ export function buildWhereClause(where: any = {}, includeDeleted = false): any {
   };
 }
 
-/**
- * Adds deletedAt condition to an existing where clause
- */
 export function addSoftDeleteCondition(
   where: any = {},
   includeDeleted = false,
@@ -49,9 +39,6 @@ export function addSoftDeleteCondition(
   };
 }
 
-/**
- * Builds include clause that respects soft delete for related models
- */
 export function buildIncludeClause(
   include: any = {},
   includeDeleted = false,
@@ -64,7 +51,6 @@ export function buildIncludeClause(
 
   for (const [key, value] of Object.entries(include)) {
     if (key === '_count') {
-      // _count fields don't support where clauses, so leave them as-is
       processedInclude[key] = value;
     } else if (typeof value === 'boolean') {
       // Simple include: { posts: true }

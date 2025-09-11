@@ -7,11 +7,9 @@ async function main() {
   console.log('🌱 Starting database seeding...');
 
   try {
-    // Create admin user
     const adminEmail = 'admin@thmanya.com';
     const adminPassword = 'admin123456';
 
-    // Check if admin user already exists
     const existingAdmin = await prisma.adminUser.findUnique({
       where: { email: adminEmail },
     });
@@ -21,11 +19,9 @@ async function main() {
         `ℹ️  Admin user with email ${adminEmail} already exists. Skipping...`,
       );
     } else {
-      // Hash the password
       const saltRounds = 12;
       const passwordHash = await bcrypt.hash(adminPassword, saltRounds);
 
-      // Create the admin user
       const adminUser = await prisma.adminUser.create({
         data: {
           email: adminEmail,

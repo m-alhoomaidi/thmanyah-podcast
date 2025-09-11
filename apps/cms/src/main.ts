@@ -8,10 +8,8 @@ import * as compression from 'compression';
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
 
-  // Enable compression
   app.use(compression());
 
-  // Global validation with Zod support
   app.useGlobalPipes(
     new ValidationPipe({
       whitelist: true,
@@ -22,16 +20,10 @@ async function bootstrap() {
   );
 
   app.setGlobalPrefix('api');
-  // app.enableVersioning({ type: VersioningType.URI });
 
-  // Swagger config with Zod schema support
   const config = new DocumentBuilder()
     .setTitle('Podcast CMS API')
-    .setDescription(
-      'Admin-only APIs for content management (pods/seasons/episodes/media). ' +
-        'All endpoints support internationalization via Accept-Language header (ar, en) or lang query parameter. ' +
-        'This API uses Zod for robust schema validation and type safety.',
-    )
+    .setDescription('CMS api')
     .setVersion('1.0.0')
     .addBearerAuth(
       { type: 'http', scheme: 'bearer', bearerFormat: 'JWT' },
@@ -48,7 +40,6 @@ async function bootstrap() {
 
   const document = SwaggerModule.createDocument(app, config);
 
-  // Add global parameters to all endpoints
   const paths = document.paths;
   Object.keys(paths).forEach((path) => {
     Object.keys(paths[path]).forEach((method) => {
@@ -58,7 +49,6 @@ async function bootstrap() {
         paths[path][method].parameters = [];
       }
 
-      // Add Accept-Language header parameter
       paths[path][method].parameters.push({
         name: 'Accept-Language',
         in: 'header',

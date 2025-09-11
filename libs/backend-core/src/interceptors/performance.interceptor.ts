@@ -18,12 +18,10 @@ export class PerformanceInterceptor implements NestInterceptor {
       tap(() => {
         const executionTime = Date.now() - startTime;
 
-        // Track method execution time
         if (global.performanceService) {
           global.performanceService.recordQueryTime(executionTime);
         }
 
-        // Log slow methods in development
         if (process.env.NODE_ENV === "development" && executionTime > 1000) {
           console.warn(
             `Slow method detected: ${className}.${methodName} took ${executionTime}ms`

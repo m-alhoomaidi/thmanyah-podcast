@@ -7,17 +7,8 @@ import * as compression from 'compression';
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
 
-  // Enable compression
   app.use(compression());
 
-  // Enable CORS for frontend access
-  app.enableCors({
-    origin: ['http://localhost:3000', 'http://localhost:3001'], // Add your frontend URLs
-    methods: ['GET', 'HEAD', 'OPTIONS'],
-    credentials: false,
-  });
-
-  // Global validation pipe
   app.useGlobalPipes(
     new ValidationPipe({
       whitelist: true,
